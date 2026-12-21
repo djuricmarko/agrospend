@@ -23,6 +23,26 @@ In development Vite proxies `/api` requests to the server, so CORS is not needed
 Server settings live in `server/.env`. `DATABASE_URL` is required, `DATABASE_URL_TEST` is used by the
 tests, and the other settings are optional.
 
+## UI
+
+[shadcn/ui](https://ui.shadcn.com) with the default theme (`base-nova` style, `neutral` colors) on
+[Base UI](https://base-ui.com) primitives. **Styling uses CSS modules, not Tailwind.**
+
+- `web/src/styles/theme.css`: theme variables, light and `.dark`
+- `web/src/styles/globals.css`: base reset
+- `web/src/components/ui`: components, each with its own `*.module.css`
+- `web/src/layout`: app shell; sidebar links and breadcrumb titles come from `navigation.ts`
+
+`shadcn add` writes Tailwind classes, so don't use it here. To add a component, print its source and
+port the classes to a CSS module, using the existing components as a model:
+
+```sh
+npx shadcn@latest view https://ui.shadcn.com/r/styles/base-nova/input.json
+```
+
+Keep component styles inside `@layer components`. Styles outside a layer, such as a feature's CSS
+module passed through `className`, then override them.
+
 ## Database
 
 [Drizzle ORM](https://orm.drizzle.team) with the `pg` driver. Tables are defined in

@@ -1,0 +1,86 @@
+@layer components {
+  .alert {
+    position: relative;
+    display: grid;
+    gap: 0.125rem;
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 0.5rem 0.625rem;
+    text-align: left;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+  }
+
+  .alert:has([data-slot='alert-action']) {
+    padding-right: 4.5rem;
+  }
+
+  .alert:has(> svg) {
+    grid-template-columns: auto 1fr;
+    column-gap: 0.5rem;
+  }
+
+  .alert > svg {
+    grid-row: span 2;
+    width: 1rem;
+    height: 1rem;
+    translate: 0 0.125rem;
+  }
+
+  .default {
+    background-color: var(--card);
+    color: var(--card-foreground);
+  }
+
+  .destructive {
+    background-color: var(--card);
+    color: var(--destructive);
+  }
+
+  .title {
+    font-weight: 500;
+  }
+
+  .alert:has(> svg) .title {
+    grid-column-start: 2;
+  }
+
+  .description {
+    color: var(--muted-foreground);
+    text-wrap: balance;
+  }
+
+  .destructive .description {
+    color: color-mix(in oklab, var(--destructive) 90%, transparent);
+  }
+
+  .description p:not(:last-child) {
+    margin-bottom: 1rem;
+  }
+
+  .title a,
+  .description a {
+    text-decoration-line: underline;
+    text-underline-offset: 3px;
+  }
+
+  .action {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+  }
+
+  @media (hover: hover) {
+    .title a:hover,
+    .description a:hover {
+      color: var(--foreground);
+    }
+  }
+
+  @media (width >= 48rem) {
+    .description {
+      text-wrap: pretty;
+    }
+  }
+}

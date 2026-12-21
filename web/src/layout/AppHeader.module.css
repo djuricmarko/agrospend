@@ -1,0 +1,30 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  height: 4rem;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--background);
+  padding-inline: 1rem;
+}
+
+.separator {
+  align-self: auto;
+  height: 1rem;
+  margin-right: 0.5rem;
+}
+
+.action {
+  margin-left: auto;
+}
+
+/* Small screens only have room for the current page. */
+@media (width < 48rem) {
+  .parent {
+    display: none;
+  }
+}

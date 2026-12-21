@@ -1,0 +1,38 @@
+@layer components {
+  .list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    overflow-wrap: break-word;
+  }
+
+  .item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .link {
+    transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .page {
+    color: var(--foreground);
+    font-weight: 400;
+  }
+
+  .separator > svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  @media (hover: hover) {
+    .link:hover {
+      color: var(--foreground);
+    }
+  }
+}

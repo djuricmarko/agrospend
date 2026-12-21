@@ -12,7 +12,7 @@ export interface ExpenseValues {
 export type ExpenseErrors = Partial<Record<keyof ExpenseValues, string>>;
 
 /** Today in the user's time zone, as the `YYYY-MM-DD` a date input expects. */
-function today() {
+export function today() {
   const now = new Date();
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');

@@ -31,11 +31,14 @@ describe('App', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn((url: string) =>
-        Promise.resolve(
-          Response.json(
-            url === '/api/health' ? { status: 'ok', uptime: 1 } : { rows: [], total: 0 },
-          ),
-        ),
+        // The dashboard's statistics stay loading, these tests are about the layout.
+        url.startsWith('/api/stats')
+          ? new Promise<Response>(() => undefined)
+          : Promise.resolve(
+              Response.json(
+                url === '/api/health' ? { status: 'ok', uptime: 1 } : { rows: [], total: 0 },
+              ),
+            ),
       ),
     );
   });

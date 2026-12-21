@@ -1,0 +1,21 @@
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+}
+
+.label,
+.note {
+  color: var(--muted-foreground);
+}
+
+.value {
+  overflow-wrap: anywhere;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 2rem;
+}
+
+.note {
+  font-size: 0.75rem;
+}

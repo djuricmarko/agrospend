@@ -52,6 +52,9 @@ module passed through `className`, then override them.
 After changing the schema, run `npm run db:generate`, review the SQL in `server/drizzle`, commit it
 and run `npm run db:migrate`.
 
+`npm run db:seed` adds 1000 random expenses from the last two years to the development database.
+Pass a number to add a different amount: `npm run db:seed -- 5000`. It never deletes rows.
+
 `db:setup` connects as your OS user on localhost and needs permission to create roles and databases.
 Use the `PGHOST`, `PGUSER` and `PGPASSWORD` variables to connect differently.
 
@@ -67,4 +70,5 @@ Use the `PGHOST`, `PGUSER` and `PGPASSWORD` variables to connect differently.
 | `npm run db:setup`    | create the role and databases      |
 | `npm run db:generate` | create a migration from the schema |
 | `npm run db:migrate`  | apply pending migrations           |
+| `npm run db:seed`     | add random test expenses           |
 | `npm run db:studio`   | browse the data in Drizzle Studio  |

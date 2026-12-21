@@ -1,15 +1,14 @@
-import { existsSync } from 'node:fs';
 import closeWithGrace from 'close-with-grace';
 import { buildApp } from './app.ts';
 import { loadConfig } from './config.ts';
+import { loadEnv } from './load-env.ts';
 
-if (existsSync('.env')) {
-  process.loadEnvFile();
-}
+loadEnv();
 
 const config = loadConfig();
 
 const app = await buildApp({
+  databaseUrl: config.DATABASE_URL,
   logger: {
     level: config.LOG_LEVEL,
     ...(config.NODE_ENV === 'development' && { transport: { target: 'pino-pretty' } }),

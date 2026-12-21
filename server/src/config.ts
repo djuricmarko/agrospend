@@ -8,6 +8,7 @@ const schema = Type.Object({
   LOG_LEVEL: Type.Enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'], {
     default: 'info',
   }),
+  DATABASE_URL: Type.String({ pattern: '^postgres(ql)?://' }),
 });
 
 export type Config = Static<typeof schema>;

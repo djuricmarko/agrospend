@@ -4,26 +4,47 @@ An npm workspaces project with a `server` (Fastify) and a `web` (React + Vite) p
 
 ## Getting started
 
-Requires Node.js 24 or newer.
+Requires Node.js 24 or newer and a PostgreSQL server running locally.
 
 ```sh
 npm install
+cp server/.env.example server/.env
+npm run db:setup     # creates the role and the dev and test databases
+npm run db:migrate
 npm run dev
 ```
 
 - web: http://localhost:5173
 - server: http://127.0.0.1:3000/api/health
+- database check: http://127.0.0.1:3000/api/health/ready
 
 In development Vite proxies `/api` requests to the server, so CORS is not needed.
 
-Server settings are optional: copy `server/.env.example` to `server/.env`.
+Server settings live in `server/.env`. `DATABASE_URL` is required, `DATABASE_URL_TEST` is used by the
+tests, and the other settings are optional.
+
+## Database
+
+[Drizzle ORM](https://orm.drizzle.team) with the `pg` driver. Tables are defined in
+`server/src/db/schema.ts`, routes query them through `app.db`, and column names are converted to
+`snake_case`.
+
+After changing the schema, run `npm run db:generate`, review the SQL in `server/drizzle`, commit it
+and run `npm run db:migrate`.
+
+`db:setup` connects as your OS user on localhost and needs permission to create roles and databases.
+Use the `PGHOST`, `PGUSER` and `PGPASSWORD` variables to connect differently.
 
 ## Scripts
 
-| Script          | Description                        |
-| --------------- | ---------------------------------- |
-| `npm run dev`   | server and web in watch mode       |
-| `npm run build` | production build of both packages  |
-| `npm start`     | run the built server               |
-| `npm test`      | tests                              |
-| `npm run check` | format, lint, type check and tests |
+| Script                | Description                        |
+| --------------------- | ---------------------------------- |
+| `npm run dev`         | server and web in watch mode       |
+| `npm run build`       | production build of both packages  |
+| `npm start`           | run the built server               |
+| `npm test`            | tests                              |
+| `npm run check`       | format, lint, type check and tests |
+| `npm run db:setup`    | create the role and databases      |
+| `npm run db:generate` | create a migration from the schema |
+| `npm run db:migrate`  | apply pending migrations           |
+| `npm run db:studio`   | browse the data in Drizzle Studio  |

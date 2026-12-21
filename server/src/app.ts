@@ -5,6 +5,7 @@ import { databasePlugin } from './db/plugin.ts';
 import { errorHandler } from './error-handler.ts';
 import { expenseRoutes } from './routes/expenses.ts';
 import { healthRoutes } from './routes/health.ts';
+import { statsRoutes } from './routes/stats.ts';
 
 export type AppOptions = FastifyServerOptions & { databaseUrl: string };
 
@@ -17,6 +18,7 @@ export async function buildApp({ databaseUrl, ...options }: AppOptions) {
   await app.register(databasePlugin, { url: databaseUrl });
   await app.register(healthRoutes, { prefix: '/api' });
   await app.register(expenseRoutes, { prefix: '/api' });
+  await app.register(statsRoutes, { prefix: '/api' });
 
   return app;
 }

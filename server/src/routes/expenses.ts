@@ -3,7 +3,7 @@ import { and, asc, desc, eq, gte, ilike, lte, sql } from 'drizzle-orm';
 import { Type } from 'typebox';
 import { expenses } from '../db/schema.ts';
 
-const newExpense = Type.Object(
+export const newExpense = Type.Object(
   {
     // A real calendar date. PostgreSQL has no year 0, so it must not start with a zero.
     date: Type.String({ format: 'date', pattern: '^[1-9]' }),
@@ -16,7 +16,7 @@ const newExpense = Type.Object(
   { additionalProperties: false },
 );
 
-const expense = Type.Object({
+export const expense = Type.Object({
   id: Type.Integer(),
   date: Type.String(),
   description: Type.String(),

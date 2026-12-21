@@ -1,12 +1,10 @@
-import { Card, CardContent } from '../../components/ui/card.tsx';
 import { Page } from '../../layout/Page.tsx';
+import { ExpenseTable } from './ExpenseTable.tsx';
 
 export function ExpensesPage() {
   return (
     <Page title="Expenses">
-      <Card>
-        <CardContent>The expense list is not available yet.</CardContent>
-      </Card>
+      <ExpenseTable />
     </Page>
   );
 }

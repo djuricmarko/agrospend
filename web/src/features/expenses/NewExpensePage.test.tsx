@@ -21,6 +21,17 @@ function type(label: string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
 
+/** The requests that saved an expense, leaving out the ones for the list. */
+function saveRequests() {
+  return fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST');
+}
+
+function respondToSave(response: Response) {
+  fetchMock.mockImplementation((_url, init) =>
+    Promise.resolve(init?.method === 'POST' ? response : Response.json({ rows: [], total: 0 })),
+  );
+}
+
 function submit() {
   fireEvent.click(screen.getByRole('button', { name: 'Save expense' }));
 }
@@ -32,6 +43,7 @@ describe('NewExpensePage', () => {
       vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })),
     );
     vi.stubGlobal('fetch', fetchMock);
+    respondToSave(new Response(null, { status: 500 }));
   });
 
   afterEach(() => {
@@ -69,11 +81,11 @@ describe('NewExpensePage', () => {
     expect(screen.getByText('The amount must be greater than zero.')).toBeInTheDocument();
     type('Amount', '1.250,50');
     expect(screen.getByText(/up to 2 decimals/)).toBeInTheDocument();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(saveRequests()).toEqual([]);
   });
 
   it('saves the expense, shows a toast and clears the form', async () => {
-    fetchMock.mockResolvedValue(
+    respondToSave(
       Response.json(
         { id: 1, date: '2026-03-14', description: 'Seeds', amount: '12.50', currency: 'EUR' },
         { status: 201 },
@@ -87,7 +99,8 @@ describe('NewExpensePage', () => {
     submit();
 
     expect(await screen.findByText('Expense added')).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+    expect(saveRequests()).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledWith(
       '/api/expenses',
       expect.objectContaining({
         method: 'POST',
@@ -106,7 +119,6 @@ describe('NewExpensePage', () => {
   });
 
   it('shows an error toast and keeps the input when saving fails', async () => {
-    fetchMock.mockResolvedValue(new Response(null, { status: 500 }));
     renderApp();
     type('Description', 'Seeds');
     type('Amount', '10');

@@ -1,0 +1,49 @@
+@layer components {
+  .container {
+    position: relative;
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .table {
+    width: 100%;
+    caption-side: bottom;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+  }
+
+  .header tr {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .body tr:last-child {
+    border-bottom-width: 0;
+  }
+
+  .row {
+    border-bottom: 1px solid var(--border);
+    transition: background-color 150ms;
+  }
+
+  @media (hover: hover) {
+    .row:hover {
+      background-color: color-mix(in oklab, var(--muted) 50%, transparent);
+    }
+  }
+
+  .head {
+    height: 2.5rem;
+    padding-inline: 0.5rem;
+    color: var(--foreground);
+    font-weight: 500;
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .cell {
+    padding: 0.5rem;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+}

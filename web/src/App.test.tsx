@@ -28,7 +28,16 @@ function getSidebar() {
 describe('App', () => {
   beforeEach(() => {
     stubViewport({ mobile: false });
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ status: 'ok', uptime: 1 })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          Response.json(
+            url === '/api/health' ? { status: 'ok', uptime: 1 } : { rows: [], total: 0 },
+          ),
+        ),
+      ),
+    );
   });
 
   afterEach(() => {

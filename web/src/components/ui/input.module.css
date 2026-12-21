@@ -1,0 +1,74 @@
+@layer components {
+  .input {
+    width: 100%;
+    min-width: 0;
+    height: 2rem;
+    border: 1px solid var(--input);
+    border-radius: var(--radius-lg);
+    padding: 0.25rem 0.625rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    outline: none;
+    transition:
+      border-color 150ms,
+      box-shadow 150ms;
+  }
+
+  .input:focus-visible {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+  }
+
+  .input:disabled {
+    pointer-events: none;
+    background-color: color-mix(in oklab, var(--input) 50%, transparent);
+    opacity: 0.5;
+  }
+
+  .input[aria-invalid='true'] {
+    border-color: var(--destructive);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 20%, transparent);
+  }
+
+  :global(.dark) .input {
+    background-color: color-mix(in oklab, var(--input) 30%, transparent);
+  }
+
+  :global(.dark) .input[aria-invalid='true'] {
+    border-color: color-mix(in oklab, var(--destructive) 50%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 40%, transparent);
+  }
+
+  @media (width >= 48rem) {
+    .input {
+      font-size: 0.875rem;
+    }
+  }
+
+  /* Native select */
+
+  .selectWrapper {
+    position: relative;
+  }
+
+  .select {
+    padding-right: 2rem;
+    appearance: none;
+  }
+
+  .select option {
+    background-color: Canvas;
+    color: CanvasText;
+  }
+
+  .selectIcon {
+    position: absolute;
+    top: 50%;
+    right: 0.625rem;
+    width: 1rem;
+    height: 1rem;
+    color: var(--muted-foreground);
+    pointer-events: none;
+    translate: 0 -50%;
+  }
+}

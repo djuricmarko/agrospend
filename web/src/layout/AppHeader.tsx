@@ -8,15 +8,18 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '../components/ui/breadcrumb.tsx';
-import { Button } from '../components/ui/button.tsx';
+import { buttonVariants } from '../components/ui/button.tsx';
 import { Separator } from '../components/ui/separator.tsx';
 import { SidebarTrigger } from '../components/ui/sidebar.tsx';
+import { cn } from '../lib/utils.ts';
 import styles from './AppHeader.module.css';
-import { navigation } from './navigation.ts';
+import { navigation, subpages } from './navigation.ts';
 
 export function AppHeader() {
   const { pathname } = useLocation();
-  const title = navigation.find(({ path }) => path === pathname)?.title ?? 'Not found';
+  const subpage = subpages.find(({ path }) => path === pathname);
+  const parent = navigation.find(({ path }) => path === subpage?.parent);
+  const title = (subpage ?? navigation.find(({ path }) => path === pathname))?.title ?? 'Not found';
 
   return (
     <header className={styles.header}>
@@ -32,15 +35,23 @@ export function AppHeader() {
               <BreadcrumbSeparator className={styles.parent} />
             </>
           )}
+          {parent && (
+            <>
+              <BreadcrumbItem className={styles.parent}>
+                <BreadcrumbLink render={<Link to={parent.path} />}>{parent.title}</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator className={styles.parent} />
+            </>
+          )}
           <BreadcrumbItem>
             <BreadcrumbPage>{title}</BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
-      <Button className={styles.action}>
+      <Link to="/expenses/new" className={cn(buttonVariants(), styles.action)}>
         <PlusIcon data-icon="inline-start" />
         Add expense
-      </Button>
+      </Link>
     </header>
   );
 }

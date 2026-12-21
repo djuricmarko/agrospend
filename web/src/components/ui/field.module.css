@@ -1,0 +1,26 @@
+@layer components {
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .field[data-invalid] {
+    color: var(--destructive);
+  }
+
+  .label {
+    width: fit-content;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.375;
+    user-select: none;
+  }
+
+  .error {
+    color: var(--destructive);
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+  }
+}

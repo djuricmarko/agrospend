@@ -38,7 +38,7 @@ export function AppSidebar() {
                 <SidebarMenuItem key={path}>
                   <SidebarMenuButton
                     render={<NavLink to={path} end />}
-                    isActive={pathname === path}
+                    isActive={pathname === path || pathname.startsWith(`${path}/`)}
                     tooltip={title}
                     onClick={closeMobile}
                   >

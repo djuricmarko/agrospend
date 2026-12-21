@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router';
 import { SidebarInset, SidebarProvider } from '../components/ui/sidebar.tsx';
+import { Toaster } from '../components/ui/toast.tsx';
 import { TooltipProvider } from '../components/ui/tooltip.tsx';
 import { AppHeader } from './AppHeader.tsx';
 import { AppSidebar } from './AppSidebar.tsx';
@@ -14,6 +15,7 @@ export function AppLayout() {
           <Outlet />
         </SidebarInset>
       </SidebarProvider>
+      <Toaster />
     </TooltipProvider>
   );
 }

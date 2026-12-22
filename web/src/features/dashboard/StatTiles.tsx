@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react';
 import { Card, CardContent } from '../../components/ui/card.tsx';
 import { formatChange, formatRounded, longMonths } from './format.ts';
 import type { Stats } from './useStats.ts';
 import styles from './StatTiles.module.css';
 
-function Tile({ label, value, note }: { label: string; value: string; note: string }) {
+export function Tile({ label, value, note }: { label: string; value: string; note: ReactNode }) {
   return (
     <Card size="sm">
       <CardContent>

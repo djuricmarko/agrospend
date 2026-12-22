@@ -1,4 +1,6 @@
 import { Route, Routes } from 'react-router';
+import { LoginPage, RegisterPage } from './features/auth/AuthPages.tsx';
+import { RequireUser } from './features/auth/RequireUser.tsx';
 import {
   EditContractPage,
   EditDeliveryPage,
@@ -15,16 +17,20 @@ import { Page } from './layout/Page.tsx';
 export function App() {
   return (
     <Routes>
-      <Route element={<AppLayout />}>
-        <Route index element={<DashboardPage />} />
-        <Route path="expenses" element={<ExpensesPage />} />
-        <Route path="expenses/new" element={<NewExpensePage />} />
-        <Route path="contract" element={<ContractPage />} />
-        <Route path="contract/new" element={<NewContractPage />} />
-        <Route path="contract/edit" element={<EditContractPage />} />
-        <Route path="contract/deliveries/new" element={<NewDeliveryPage />} />
-        <Route path="contract/deliveries/edit" element={<EditDeliveryPage />} />
-        <Route path="*" element={<Page title="Not found">This page does not exist.</Page>} />
+      <Route path="login" element={<LoginPage />} />
+      <Route path="register" element={<RegisterPage />} />
+      <Route element={<RequireUser />}>
+        <Route element={<AppLayout />}>
+          <Route index element={<DashboardPage />} />
+          <Route path="expenses" element={<ExpensesPage />} />
+          <Route path="expenses/new" element={<NewExpensePage />} />
+          <Route path="contract" element={<ContractPage />} />
+          <Route path="contract/new" element={<NewContractPage />} />
+          <Route path="contract/edit" element={<EditContractPage />} />
+          <Route path="contract/deliveries/new" element={<NewDeliveryPage />} />
+          <Route path="contract/deliveries/edit" element={<EditDeliveryPage />} />
+          <Route path="*" element={<Page title="Not found">This page does not exist.</Page>} />
+        </Route>
       </Route>
     </Routes>
   );

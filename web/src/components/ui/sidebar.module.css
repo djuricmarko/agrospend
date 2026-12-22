@@ -69,7 +69,8 @@
     background-color: var(--background);
   }
 
-  .header {
+  .header,
+  .footer {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;

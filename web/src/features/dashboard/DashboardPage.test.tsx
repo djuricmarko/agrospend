@@ -1,10 +1,11 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../App.tsx';
 import { monthRows } from './months.ts';
 import type { Stats } from './useStats.ts';
+import { signedInClient } from '../../test/queryClient.ts';
 
 const emptyMonth = { total: '0', previousTotal: '0', count: 0 };
 
@@ -56,9 +57,7 @@ function lastQuery() {
 
 function renderPage() {
   render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
+    <QueryClientProvider client={signedInClient({ retry: false })}>
       <MemoryRouter>
         <App />
       </MemoryRouter>

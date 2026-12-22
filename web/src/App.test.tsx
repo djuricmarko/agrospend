@@ -1,8 +1,9 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App.tsx';
+import { signedInClient } from './test/queryClient.ts';
 
 function stubViewport({ mobile }: { mobile: boolean }) {
   vi.stubGlobal(
@@ -13,7 +14,7 @@ function stubViewport({ mobile }: { mobile: boolean }) {
 
 function renderApp(path = '/') {
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={signedInClient()}>
       <MemoryRouter initialEntries={[path]}>
         <App />
       </MemoryRouter>

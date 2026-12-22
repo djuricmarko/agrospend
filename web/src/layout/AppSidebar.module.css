@@ -17,3 +17,26 @@
 .menu {
   gap: 0.25rem;
 }
+
+/* As tall and padded as a menu button, so its icon stays in line when the sidebar collapses. */
+.user {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2rem;
+  overflow: hidden;
+  padding: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.user svg {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+}
+
+.user span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

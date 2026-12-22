@@ -163,6 +163,10 @@ function SidebarContent({ className, ...props }: ComponentProps<'div'>) {
   return <div data-slot="sidebar-content" className={cn(styles.content, className)} {...props} />;
 }
 
+function SidebarFooter({ className, ...props }: ComponentProps<'div'>) {
+  return <div data-slot="sidebar-footer" className={cn(styles.footer, className)} {...props} />;
+}
+
 function SidebarGroup({ className, ...props }: ComponentProps<'div'>) {
   return <div data-slot="sidebar-group" className={cn(styles.group, className)} {...props} />;
 }
@@ -227,6 +231,7 @@ function SidebarMenuButton({
 export {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarHeader,
   SidebarInset,

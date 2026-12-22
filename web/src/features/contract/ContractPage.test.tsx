@@ -1,9 +1,10 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../App.tsx';
 import type { Contract } from './useContracts.ts';
+import { signedInClient } from '../../test/queryClient.ts';
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -42,7 +43,7 @@ function renderApp(path: string, contracts: Contract[]) {
     ),
   );
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={signedInClient()}>
       <MemoryRouter initialEntries={[path]}>
         <App />
       </MemoryRouter>

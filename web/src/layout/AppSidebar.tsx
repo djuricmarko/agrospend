@@ -12,10 +12,13 @@ import {
   useSidebar,
 } from '../components/ui/sidebar.tsx';
 import { useLogout, useUser } from '../features/auth/useAuth.ts';
+import { useI18n } from '../i18n/i18n.ts';
+import { LanguageSelect } from '../i18n/LanguageSelect.tsx';
 import styles from './AppSidebar.module.css';
 import { navigation } from './navigation.ts';
 
 export function AppSidebar() {
+  const { t } = useI18n();
   const { pathname } = useLocation();
   const { setOpenMobile } = useSidebar();
   const { data: user } = useUser();
@@ -36,18 +39,18 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <nav aria-label="Main">
+          <nav aria-label={t.layout.main}>
             <SidebarMenu className={styles.menu}>
-              {navigation.map(({ path, title, icon: Icon }) => (
+              {navigation.map(({ path, name, icon: Icon }) => (
                 <SidebarMenuItem key={path}>
                   <SidebarMenuButton
                     render={<NavLink to={path} end />}
                     isActive={pathname === path || pathname.startsWith(`${path}/`)}
-                    tooltip={title}
+                    tooltip={t.pages[name]}
                     onClick={closeMobile}
                   >
                     <Icon />
-                    <span>{title}</span>
+                    <span>{t.pages[name]}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -60,18 +63,19 @@ export function AppSidebar() {
           <UserIcon aria-hidden="true" />
           <span>{user?.username}</span>
         </p>
+        <LanguageSelect />
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               type="button"
-              tooltip="Log out"
+              tooltip={t.layout.logOut}
               disabled={isPending}
               onClick={() => {
                 logOut();
               }}
             >
               <LogOutIcon />
-              <span>Log out</span>
+              <span>{t.layout.logOut}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

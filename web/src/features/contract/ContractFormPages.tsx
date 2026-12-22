@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router';
 import { Card, CardContent } from '../../components/ui/card.tsx';
+import { useI18n } from '../../i18n/i18n.ts';
 import { Page } from '../../layout/Page.tsx';
 import { today } from '../expenses/expenseForm.ts';
 import { ContractForm } from './ContractForm.tsx';
@@ -9,17 +10,23 @@ import { DeliveryForm } from './DeliveryForm.tsx';
 import styles from './forms.module.css';
 import { useSelectedContract } from './useSelectedContract.ts';
 
-const notFound = <p>There is no contract for this year.</p>;
+function NoContract() {
+  const { t } = useI18n();
+
+  return <p>{t.contracts.noneForYear}</p>;
+}
 
 export function NewContractPage() {
+  const { t, format } = useI18n();
+
   return (
-    <Page title="New contract">
+    <Page title={t.pages.newContract}>
       <ContractLoader>
         {(contracts) => (
           <Card className={styles.card}>
             <CardContent>
               <ContractForm
-                initialValues={newContractValues(contracts[0], Number(today().slice(0, 4)))}
+                initialValues={newContractValues(contracts[0], Number(today().slice(0, 4)), format)}
                 otherYears={contracts.map(({ year }) => year)}
               />
             </CardContent>
@@ -31,10 +38,11 @@ export function NewContractPage() {
 }
 
 export function EditContractPage() {
+  const { t, format } = useI18n();
   const selectContract = useSelectedContract();
 
   return (
-    <Page title="Edit contract">
+    <Page title={t.pages.editContract}>
       <ContractLoader>
         {(contracts) => {
           const contract = selectContract(contracts);
@@ -42,11 +50,14 @@ export function EditContractPage() {
           return contract ? (
             <Card className={styles.card}>
               <CardContent>
-                <ContractForm key={contract.year} initialValues={contractValues(contract)} />
+                <ContractForm
+                  key={contract.year}
+                  initialValues={contractValues(contract, format)}
+                />
               </CardContent>
             </Card>
           ) : (
-            notFound
+            <NoContract />
           );
         }}
       </ContractLoader>
@@ -55,15 +66,20 @@ export function EditContractPage() {
 }
 
 export function NewDeliveryPage() {
+  const { t } = useI18n();
   const selectContract = useSelectedContract();
 
   return (
-    <Page title="Add delivery">
+    <Page title={t.pages.newDelivery}>
       <ContractLoader>
         {(contracts) => {
           const contract = selectContract(contracts);
 
-          return contract ? <DeliveryForm key={contract.year} contract={contract} /> : notFound;
+          return contract ? (
+            <DeliveryForm key={contract.year} contract={contract} />
+          ) : (
+            <NoContract />
+          );
         }}
       </ContractLoader>
     </Page>
@@ -71,11 +87,12 @@ export function NewDeliveryPage() {
 }
 
 export function EditDeliveryPage() {
+  const { t } = useI18n();
   const selectContract = useSelectedContract();
   const [searchParams] = useSearchParams();
 
   return (
-    <Page title="Edit delivery">
+    <Page title={t.pages.editDelivery}>
       <ContractLoader>
         {(contracts) => {
           const contract = selectContract(contracts);
@@ -86,7 +103,7 @@ export function EditDeliveryPage() {
           return contract && delivery ? (
             <DeliveryForm key={delivery.id} contract={contract} delivery={delivery} />
           ) : (
-            <p>This delivery does not exist.</p>
+            <p>{t.deliveries.notFound}</p>
           );
         }}
       </ContractLoader>

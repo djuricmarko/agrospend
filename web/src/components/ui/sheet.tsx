@@ -1,6 +1,7 @@
 import { Dialog as SheetPrimitive } from '@base-ui/react/dialog';
 import { XIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
+import { useI18n } from '../../i18n/i18n.ts';
 import { cn } from '../../lib/utils.ts';
 import { Button } from './button.tsx';
 import styles from './sheet.module.css';
@@ -22,6 +23,8 @@ function SheetContent({
   showCloseButton = true,
   ...props
 }: SheetContentProps) {
+  const { t } = useI18n();
+
   return (
     <SheetPrimitive.Portal>
       <SheetPrimitive.Backdrop data-slot="sheet-overlay" className={styles.overlay} />
@@ -35,7 +38,7 @@ function SheetContent({
         {showCloseButton && (
           <SheetPrimitive.Close
             data-slot="sheet-close"
-            aria-label="Close"
+            aria-label={t.common.close}
             render={<Button variant="ghost" size="icon-sm" className={styles.close} />}
           >
             <XIcon />

@@ -2,11 +2,13 @@ import { CircleAlertIcon } from 'lucide-react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { Alert, AlertDescription } from '../../components/ui/alert.tsx';
 import { Button } from '../../components/ui/button.tsx';
+import { useI18n } from '../../i18n/i18n.ts';
 import styles from './auth.module.css';
 import { useUser } from './useAuth.ts';
 
 /** Shows the nested routes to a signed-in user and the login page to everyone else. */
 export function RequireUser() {
+  const { t } = useI18n();
   const location = useLocation();
   const { data: user, isError, refetch } = useUser();
 
@@ -24,15 +26,15 @@ export function RequireUser() {
         <>
           <Alert variant="destructive" className={styles.card}>
             <CircleAlertIcon />
-            <AlertDescription>The server is not available.</AlertDescription>
+            <AlertDescription>{t.errors.unreachable}</AlertDescription>
           </Alert>
           <Button variant="outline" onClick={() => void refetch()}>
-            Try again
+            {t.common.tryAgain}
           </Button>
         </>
       ) : (
         <p role="status" className={styles.muted}>
-          Loading…
+          {t.common.loading}
         </p>
       )}
     </main>

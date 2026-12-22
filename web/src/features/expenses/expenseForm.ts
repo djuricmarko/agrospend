@@ -1,3 +1,5 @@
+import type { Messages } from '../../i18n/en.ts';
+
 export const currencies = ['RSD', 'EUR', 'USD'];
 
 export const descriptionLimit = 200;
@@ -34,26 +36,26 @@ export function normalizeExpense(values: ExpenseValues): ExpenseValues {
 }
 
 /** The rules match the server's, which validates the request again. */
-export function validateExpense(values: ExpenseValues): ExpenseErrors {
+export function validateExpense(values: ExpenseValues, t: Messages): ExpenseErrors {
   const { date, description, amount } = normalizeExpense(values);
   const errors: ExpenseErrors = {};
 
   if (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(date)) {
-    errors.date = 'Enter a valid date.';
+    errors.date = t.validation.date;
   }
 
   if (!description) {
-    errors.description = 'Enter a description.';
+    errors.description = t.expenses.enterDescription;
   } else if (description.length > descriptionLimit) {
-    errors.description = `Use at most ${String(descriptionLimit)} characters.`;
+    errors.description = t.expenses.descriptionLength(descriptionLimit);
   }
 
   if (!amount) {
-    errors.amount = 'Enter an amount.';
+    errors.amount = t.expenses.enterAmount;
   } else if (!/^\d{1,10}(\.\d{1,2})?$/.test(amount)) {
-    errors.amount = 'Enter a number with up to 2 decimals, such as 1250,50.';
+    errors.amount = t.validation.price;
   } else if (Number(amount) === 0) {
-    errors.amount = 'The amount must be greater than zero.';
+    errors.amount = t.expenses.positiveAmount;
   }
 
   return errors;

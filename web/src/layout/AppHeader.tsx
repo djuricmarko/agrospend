@@ -11,26 +11,29 @@ import {
 import { buttonVariants } from '../components/ui/button.tsx';
 import { Separator } from '../components/ui/separator.tsx';
 import { SidebarTrigger } from '../components/ui/sidebar.tsx';
+import { useI18n } from '../i18n/i18n.ts';
 import { cn } from '../lib/utils.ts';
 import styles from './AppHeader.module.css';
 import { navigation, subpages } from './navigation.ts';
 
 export function AppHeader() {
+  const { t } = useI18n();
   const { pathname } = useLocation();
   const subpage = subpages.find(({ path }) => path === pathname);
   const parent = navigation.find(({ path }) => path === subpage?.parent);
-  const title = (subpage ?? navigation.find(({ path }) => path === pathname))?.title ?? 'Not found';
+  const page = subpage ?? navigation.find(({ path }) => path === pathname);
+  const title = t.pages[page?.name ?? 'notFound'];
 
   return (
     <header className={styles.header}>
       <SidebarTrigger />
       <Separator orientation="vertical" className={styles.separator} />
-      <Breadcrumb>
+      <Breadcrumb aria-label={t.layout.breadcrumb}>
         <BreadcrumbList>
           {pathname !== '/' && (
             <>
               <BreadcrumbItem className={styles.parent}>
-                <BreadcrumbLink render={<Link to="/" />}>Dashboard</BreadcrumbLink>
+                <BreadcrumbLink render={<Link to="/" />}>{t.pages.dashboard}</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator className={styles.parent} />
             </>
@@ -38,7 +41,9 @@ export function AppHeader() {
           {parent && (
             <>
               <BreadcrumbItem className={styles.parent}>
-                <BreadcrumbLink render={<Link to={parent.path} />}>{parent.title}</BreadcrumbLink>
+                <BreadcrumbLink render={<Link to={parent.path} />}>
+                  {t.pages[parent.name]}
+                </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator className={styles.parent} />
             </>
@@ -50,7 +55,7 @@ export function AppHeader() {
       </Breadcrumb>
       <Link to="/expenses/new" className={cn(buttonVariants(), styles.action)}>
         <PlusIcon data-icon="inline-start" />
-        Add expense
+        {t.pages.newExpense}
       </Link>
     </header>
   );

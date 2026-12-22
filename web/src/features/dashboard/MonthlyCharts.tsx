@@ -9,8 +9,9 @@ import {
   YAxis,
   type TooltipContentProps,
 } from 'recharts';
+import { useI18n } from '../../i18n/i18n.ts';
+import type { Format } from '../../i18n/format.ts';
 import styles from './Charts.module.css';
-import { formatAmount, formatCompact } from './format.ts';
 import type { MonthRow } from './months.ts';
 
 interface ChartProps {
@@ -44,6 +45,8 @@ function ChartTooltip({
   label,
   currency,
 }: TooltipContentProps & { currency: string }) {
+  const { format } = useI18n();
+
   if (!active || !payload.length) {
     return null;
   }
@@ -55,7 +58,7 @@ function ChartTooltip({
         <p key={item.name} className={styles.tooltipRow}>
           <span className={styles.tooltipKey} style={{ backgroundColor: item.color }} />
           <strong>
-            {formatAmount(Number(item.value))} {currency}
+            {format.amount(Number(item.value))} {currency}
           </strong>
           <span className={styles.tooltipName}>{item.name}</span>
         </p>
@@ -64,7 +67,7 @@ function ChartTooltip({
   );
 }
 
-function axes() {
+function axes(format: Format) {
   return (
     <>
       <CartesianGrid vertical={false} stroke="var(--border)" />
@@ -73,8 +76,8 @@ function axes() {
         tick={axisTick}
         tickLine={false}
         axisLine={false}
-        width={48}
-        tickFormatter={formatCompact}
+        width="auto"
+        tickFormatter={format.compact}
       />
     </>
   );
@@ -82,11 +85,13 @@ function axes() {
 
 /** Spending per month, next to the same month of the previous year. */
 export function MonthlyChart({ rows, year, currency }: ChartProps) {
+  const { format } = useI18n();
+
   return (
     <>
       <Legend year={year} shape="bar" />
       <BarChart responsive style={chartStyle} data={rows} margin={margin} barGap={2}>
-        {axes()}
+        {axes(format)}
         <Tooltip
           cursor={{ fill: 'var(--muted)', stroke: 'none' }}
           content={(props) => <ChartTooltip {...props} currency={currency} />}
@@ -112,11 +117,13 @@ export function MonthlyChart({ rows, year, currency }: ChartProps) {
 
 /** The running total through the year, compared with the previous one. */
 export function CumulativeChart({ rows, year, currency }: ChartProps) {
+  const { format } = useI18n();
+
   return (
     <>
       <Legend year={year} shape="line" />
       <LineChart responsive style={chartStyle} data={rows} margin={margin}>
-        {axes()}
+        {axes(format)}
         <Tooltip content={(props) => <ChartTooltip {...props} currency={currency} />} />
         <Line
           dataKey="previousCumulative"

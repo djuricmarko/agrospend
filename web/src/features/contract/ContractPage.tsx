@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { buttonVariants } from '../../components/ui/button.tsx';
 import { Field, FieldControl } from '../../components/ui/field.tsx';
 import { NativeSelect } from '../../components/ui/native-select.tsx';
+import { useI18n } from '../../i18n/i18n.ts';
 import { Page } from '../../layout/Page.tsx';
 import { ContractLoader } from './ContractLoader.tsx';
 import styles from './ContractPage.module.css';
@@ -24,11 +25,12 @@ function ContractDetails({ contract }: { contract: Contract }) {
 }
 
 export function ContractPage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const selectContract = useSelectedContract();
 
   return (
-    <Page title="Contract">
+    <Page title={t.pages.contract}>
       <ContractLoader>
         {(contracts) => {
           const contract = selectContract(contracts);
@@ -38,11 +40,11 @@ export function ContractPage() {
               <div className={styles.toolbar}>
                 {contracts.length > 0 && (
                   <div className={styles.year}>
-                    <Field label="Year">
+                    <Field label={t.common.year}>
                       <FieldControl
                         render={
                           <NativeSelect>
-                            {!contract && <option value="">Select…</option>}
+                            {!contract && <option value="">{t.contracts.select}</option>}
                             {contracts.map(({ year }) => (
                               <option key={year}>{year}</option>
                             ))}
@@ -61,7 +63,7 @@ export function ContractPage() {
                 )}
                 <div className={styles.actions}>
                   <Link to="/contract/new" className={buttonVariants({ variant: 'outline' })}>
-                    New contract
+                    {t.pages.newContract}
                   </Link>
                   {contract && (
                     <>
@@ -69,14 +71,14 @@ export function ContractPage() {
                         to={`/contract/edit?year=${String(contract.year)}`}
                         className={buttonVariants({ variant: 'outline' })}
                       >
-                        Edit contract
+                        {t.pages.editContract}
                       </Link>
                       <Link
                         to={`/contract/deliveries/new?year=${String(contract.year)}`}
                         className={buttonVariants()}
                       >
                         <PlusIcon data-icon="inline-start" />
-                        Add delivery
+                        {t.pages.newDelivery}
                       </Link>
                     </>
                   )}
@@ -86,9 +88,7 @@ export function ContractPage() {
                 <ContractDetails contract={contract} />
               ) : (
                 <p className={styles.empty}>
-                  {contracts.length
-                    ? 'There is no contract for this year.'
-                    : 'No contracts yet. Add the first one to start entering deliveries.'}
+                  {contracts.length ? t.contracts.noneForYear : t.contracts.empty}
                 </p>
               )}
             </>

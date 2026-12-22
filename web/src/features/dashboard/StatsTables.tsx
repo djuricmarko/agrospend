@@ -6,27 +6,29 @@ import {
   TableHeader,
   TableRow,
 } from '../../components/ui/table.tsx';
-import { formatAmount, formatDate } from './format.ts';
+import { useI18n } from '../../i18n/i18n.ts';
 import type { MonthRow } from './months.ts';
 import type { Stats } from './useStats.ts';
 import styles from './StatsTables.module.css';
 
 export function LargestExpenses({ rows }: { rows: Stats['largest'] }) {
+  const { t, format } = useI18n();
+
   return (
-    <Table aria-label="Largest expenses">
+    <Table aria-label={t.dashboard.largest}>
       <TableHeader>
         <TableRow>
-          <TableHead>Date</TableHead>
-          <TableHead>Description</TableHead>
-          <TableHead className={styles.number}>Amount</TableHead>
+          <TableHead>{t.common.date}</TableHead>
+          <TableHead>{t.common.description}</TableHead>
+          <TableHead className={styles.number}>{t.common.amount}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {rows.map((expense) => (
           <TableRow key={expense.id}>
-            <TableCell>{formatDate(expense.date)}</TableCell>
+            <TableCell>{format.date(expense.date)}</TableCell>
             <TableCell className={styles.description}>{expense.description}</TableCell>
-            <TableCell className={styles.number}>{formatAmount(Number(expense.amount))}</TableCell>
+            <TableCell className={styles.number}>{format.amount(Number(expense.amount))}</TableCell>
           </TableRow>
         ))}
       </TableBody>
@@ -36,30 +38,32 @@ export function LargestExpenses({ rows }: { rows: Stats['largest'] }) {
 
 /** The numbers behind the monthly charts. */
 export function MonthlyTable({ rows, year }: { rows: MonthRow[]; year: number }) {
+  const { t, format } = useI18n();
+
   return (
     <details>
-      <summary className={styles.summary}>Show monthly figures as a table</summary>
-      <Table aria-label="Monthly figures">
+      <summary className={styles.summary}>{t.dashboard.showMonthlyFigures}</summary>
+      <Table aria-label={t.dashboard.monthlyFigures}>
         <TableHeader>
           <TableRow>
-            <TableHead>Month</TableHead>
+            <TableHead>{t.dashboard.month}</TableHead>
             <TableHead className={styles.number}>{year}</TableHead>
             <TableHead className={styles.number}>{year - 1}</TableHead>
-            <TableHead className={styles.number}>Total {year}</TableHead>
-            <TableHead className={styles.number}>Total {year - 1}</TableHead>
+            <TableHead className={styles.number}>{t.dashboard.totalOf(year)}</TableHead>
+            <TableHead className={styles.number}>{t.dashboard.totalOf(year - 1)}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.map((row) => (
             <TableRow key={row.month}>
               <TableCell>{row.month}</TableCell>
-              <TableCell className={styles.number}>{formatAmount(row.current)}</TableCell>
-              <TableCell className={styles.number}>{formatAmount(row.previous)}</TableCell>
+              <TableCell className={styles.number}>{format.amount(row.current)}</TableCell>
+              <TableCell className={styles.number}>{format.amount(row.previous)}</TableCell>
               <TableCell className={styles.number}>
-                {row.cumulative === null ? '—' : formatAmount(row.cumulative)}
+                {row.cumulative === null ? '—' : format.amount(row.cumulative)}
               </TableCell>
               <TableCell className={styles.number}>
-                {formatAmount(row.previousCumulative)}
+                {format.amount(row.previousCumulative)}
               </TableCell>
             </TableRow>
           ))}

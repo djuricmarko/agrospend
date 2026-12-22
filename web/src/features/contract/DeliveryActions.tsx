@@ -12,7 +12,7 @@ import {
   AlertDialogTrigger,
 } from '../../components/ui/alert-dialog.tsx';
 import { Button, buttonVariants } from '../../components/ui/button.tsx';
-import { formatDate, formatRounded } from '../dashboard/format.ts';
+import { useI18n } from '../../i18n/i18n.ts';
 import styles from './ContractPage.module.css';
 import { useDeleteDelivery, type Delivery } from './useContracts.ts';
 
@@ -24,37 +24,36 @@ export function DeliveryActions({
   year: number;
   delivery: Pick<Delivery, 'id' | 'date' | 'pelts'>;
 }) {
+  const { t, format } = useI18n();
   const [open, setOpen] = useState(false);
   const { mutate, isPending } = useDeleteDelivery(year);
-  const date = formatDate(delivery.date);
+  const date = format.date(delivery.date);
 
   return (
     <div className={styles.rowActions}>
       <Link
         to={`/contract/deliveries/edit?year=${String(year)}&id=${String(delivery.id)}`}
-        aria-label={`Edit delivery of ${date}`}
+        aria-label={t.deliveries.editOf(date)}
         className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
       >
         <PencilIcon />
       </Link>
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogTrigger
-          aria-label={`Delete delivery of ${date}`}
+          aria-label={t.deliveries.deleteOf(date)}
           render={<Button variant="ghost" size="icon-sm" />}
         >
           <Trash2Icon />
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this delivery?</AlertDialogTitle>
+            <AlertDialogTitle>{t.deliveries.deleteTitle}</AlertDialogTitle>
             <AlertDialogDescription>
-              The delivery of {date} with {formatRounded(delivery.pelts)}{' '}
-              {delivery.pelts === 1 ? 'pelt' : 'pelts'} will be deleted permanently and no longer
-              count towards the contract.
+              {t.deliveries.deleteText(date, delivery.pelts)}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={isPending}>{t.common.cancel}</AlertDialogCancel>
             <Button
               variant="destructive"
               disabled={isPending}
@@ -66,7 +65,7 @@ export function DeliveryActions({
                 });
               }}
             >
-              {isPending ? 'Deleting…' : 'Delete delivery'}
+              {isPending ? t.deliveries.deleting : t.deliveries.delete}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

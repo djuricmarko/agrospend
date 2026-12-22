@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Card, CardContent } from '../../components/ui/card.tsx';
-import { formatChange, formatRounded, longMonths } from './format.ts';
+import { useI18n } from '../../i18n/i18n.ts';
 import type { Stats } from './useStats.ts';
 import styles from './StatTiles.module.css';
 
@@ -27,10 +27,11 @@ export function StatTiles({
   currency: string;
   today: string;
 }) {
+  const { t, format } = useI18n();
   const isCurrentYear = year === Number(today.slice(0, 4));
   const current = Number(stats.comparison.current);
   const previous = Number(stats.comparison.previous);
-  const previousPeriod = isCurrentYear ? `the same period of ${String(year - 1)}` : year - 1;
+  const compare = isCurrentYear ? t.dashboard.changeFromSamePeriod : t.dashboard.changeFromYear;
   // An unfinished year is averaged over the months that have started.
   const months = isCurrentYear ? Number(today.slice(5, 7)) : 12;
   const totals = stats.months.map((month) => Number(month.total));
@@ -39,28 +40,28 @@ export function StatTiles({
   return (
     <dl className={styles.tiles}>
       <Tile
-        label="Total spent"
-        value={`${formatRounded(Number(stats.total))} ${currency}`}
+        label={t.dashboard.totalSpent}
+        value={`${format.rounded(Number(stats.total))} ${currency}`}
         note={
           previous
-            ? `${formatChange(current / previous - 1)} vs ${String(previousPeriod)}`
-            : `Nothing to compare with in ${String(year - 1)}`
+            ? compare(format.change(current / previous - 1), year - 1)
+            : t.dashboard.nothingToCompare(year - 1)
         }
       />
       <Tile
-        label="Expenses"
-        value={formatRounded(stats.count)}
-        note={`Entered for ${String(year)}`}
+        label={t.pages.expenses}
+        value={format.rounded(stats.count)}
+        note={t.dashboard.enteredFor(year)}
       />
       <Tile
-        label="Monthly average"
-        value={`${formatRounded(Number(stats.total) / months)} ${currency}`}
-        note={`Over ${String(months)} ${months === 1 ? 'month' : 'months'}`}
+        label={t.dashboard.monthlyAverage}
+        value={`${format.rounded(Number(stats.total) / months)} ${currency}`}
+        note={t.dashboard.overMonths(months)}
       />
       <Tile
-        label="Most expensive month"
-        value={highest ? (longMonths[totals.indexOf(highest)] ?? '') : '—'}
-        note={highest ? `${formatRounded(highest)} ${currency}` : 'No expenses'}
+        label={t.dashboard.highestMonth}
+        value={highest ? (format.longMonths[totals.indexOf(highest)] ?? '') : '—'}
+        note={highest ? `${format.rounded(highest)} ${currency}` : t.dashboard.noExpenses}
       />
     </dl>
   );

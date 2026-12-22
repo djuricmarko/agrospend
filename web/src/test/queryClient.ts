@@ -9,7 +9,7 @@ export function signedInClient({ retry = true }: { retry?: boolean } = {}): Quer
     queryClient.setDefaultOptions({ queries: { retry: false } });
   }
 
-  queryClient.setQueryData(userKey, { username: 'anica' });
+  queryClient.setQueryData(userKey, { username: 'anica', language: 'en' });
 
   return queryClient;
 }

@@ -4,6 +4,7 @@ import { Button } from '../../components/ui/button.tsx';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card.tsx';
 import { Field, FieldControl } from '../../components/ui/field.tsx';
 import { NativeSelect } from '../../components/ui/native-select.tsx';
+import { useI18n } from '../../i18n/i18n.ts';
 import { Page } from '../../layout/Page.tsx';
 import { currencies, today } from '../expenses/expenseForm.ts';
 import { HealthStatus } from '../health/HealthStatus.tsx';
@@ -20,6 +21,8 @@ const MonthlyChart = lazy(async () => ({ default: (await loadCharts()).MonthlyCh
 const CumulativeChart = lazy(async () => ({ default: (await loadCharts()).CumulativeChart }));
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
+  const { t } = useI18n();
+
   return (
     <Card className={styles.panel}>
       <CardHeader>
@@ -28,13 +31,14 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <Suspense fallback={<p role="status">Loading…</p>}>{children}</Suspense>
+        <Suspense fallback={<p role="status">{t.common.loading}</p>}>{children}</Suspense>
       </CardContent>
     </Card>
   );
 }
 
 export function DashboardPage() {
+  const { t, format } = useI18n();
   const date = today();
   const currentYear = Number(date.slice(0, 4));
   const [year, setYear] = useState(currentYear);
@@ -46,12 +50,12 @@ export function DashboardPage() {
   const yearOptions = [...new Set([currentYear, year, ...(years.data?.years ?? [])])].sort(
     (a, b) => b - a,
   );
-  const rows = data ? monthRows(data, data.year, date) : [];
+  const rows = data ? monthRows(data, data.year, date, format.shortMonths) : [];
 
   return (
-    <Page title="Dashboard">
-      <search aria-label="Filter statistics" className={styles.filters}>
-        <Field label="Year">
+    <Page title={t.pages.dashboard}>
+      <search aria-label={t.dashboard.filters} className={styles.filters}>
+        <Field label={t.common.year}>
           <FieldControl
             render={
               <NativeSelect>
@@ -67,7 +71,7 @@ export function DashboardPage() {
             }}
           />
         </Field>
-        <Field label="Currency">
+        <Field label={t.common.currency}>
           <FieldControl
             render={
               <NativeSelect>
@@ -87,15 +91,15 @@ export function DashboardPage() {
 
       {isError && (
         <Alert variant="destructive">
-          <AlertTitle>Could not load the statistics</AlertTitle>
+          <AlertTitle>{t.dashboard.loadFailed}</AlertTitle>
           <AlertDescription>
             <Button variant="outline" size="sm" onClick={() => void refetch()}>
-              Try again
+              {t.common.tryAgain}
             </Button>
           </AlertDescription>
         </Alert>
       )}
-      {!data && !isError && <p role="status">Loading…</p>}
+      {!data && !isError && <p role="status">{t.common.loading}</p>}
 
       {data && (
         <div className={styles.stats} data-stale={isPlaceholderData || undefined}>
@@ -103,27 +107,25 @@ export function DashboardPage() {
           {data.count ? (
             <>
               <div className={styles.panels}>
-                <Panel title={`Spending by month (${data.currency})`}>
+                <Panel title={t.dashboard.byMonth(data.currency)}>
                   <MonthlyChart rows={rows} year={data.year} currency={data.currency} />
                 </Panel>
-                <Panel title={`Running total (${data.currency})`}>
+                <Panel title={t.dashboard.runningTotal(data.currency)}>
                   <CumulativeChart rows={rows} year={data.year} currency={data.currency} />
                 </Panel>
               </div>
               <MonthlyTable rows={rows} year={data.year} />
               <div className={styles.panels}>
-                <Panel title={`Where the money went (${data.currency})`}>
+                <Panel title={t.dashboard.byDescription(data.currency)}>
                   <TopDescriptions rows={data.topDescriptions} />
                 </Panel>
-                <Panel title={`Largest expenses (${data.currency})`}>
+                <Panel title={t.dashboard.largestIn(data.currency)}>
                   <LargestExpenses rows={data.largest} />
                 </Panel>
               </div>
             </>
           ) : (
-            <p className={styles.empty}>
-              No expenses in {data.currency} for {data.year}.
-            </p>
+            <p className={styles.empty}>{t.dashboard.empty(data.currency, data.year)}</p>
           )}
         </div>
       )}

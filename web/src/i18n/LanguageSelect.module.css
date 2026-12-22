@@ -1,0 +1,52 @@
+/* Looks like a sidebar button. The select also covers the icon, so when the sidebar collapses to its
+   icons, the icon still opens the list. */
+.root {
+  position: relative;
+  height: 2rem;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+.root svg {
+  position: absolute;
+  top: 0.5rem;
+  width: 1rem;
+  height: 1rem;
+  pointer-events: none;
+}
+
+.icon {
+  left: 0.5rem;
+}
+
+/* On the right, but never over the icon: a collapsed sidebar cuts it off instead. */
+.chevron {
+  left: max(2rem, calc(100% - 1.5rem));
+}
+
+.select {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  outline: none;
+  padding: 0 2rem;
+  appearance: none;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.select:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+.select option {
+  background-color: Canvas;
+  color: CanvasText;
+}
+
+@media (hover: hover) {
+  .select:hover {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+  }
+}

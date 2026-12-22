@@ -4,6 +4,7 @@ import { Button, buttonVariants } from '../../components/ui/button.tsx';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card.tsx';
 import { Field } from '../../components/ui/field.tsx';
 import { Input } from '../../components/ui/input.tsx';
+import { useI18n } from '../../i18n/i18n.ts';
 import {
   deliveryValues,
   focusInvalid,
@@ -13,7 +14,6 @@ import {
   type DeliveryValues,
 } from './contractForms.ts';
 import { contractTotals, deliveryAmounts, skinningCents } from './contractTotals.ts';
-import { formatCents, formatPercentage } from './format.ts';
 import styles from './forms.module.css';
 import { useSaveDelivery, type Contract, type Delivery } from './useContracts.ts';
 
@@ -22,7 +22,8 @@ import { useSaveDelivery, type Contract, type Delivery } from './useContracts.ts
  * only the other deliveries.
  */
 function Calculation({ contract, values }: { contract: Contract; values: DeliveryValues }) {
-  const errors = validateDelivery(values, contract.year);
+  const { t, format } = useI18n();
+  const errors = validateDelivery(values, contract.year, t);
   const entered = toDelivery(values);
   const pelts = errors.pelts ? 0 : entered.pelts;
   const remaining = contractTotals(contract).remaining - pelts;
@@ -41,32 +42,32 @@ function Calculation({ contract, values }: { contract: Contract; values: Deliver
     <Card>
       <CardHeader>
         <CardTitle>
-          <h2>Calculation ({contract.currency})</h2>
+          <h2>{t.deliveries.calculation(contract.currency)}</h2>
         </CardTitle>
       </CardHeader>
       <CardContent>
         <dl className={styles.amounts}>
-          <dt>Base price</dt>
-          <dd>{formatCents(amounts.base)}</dd>
+          <dt>{t.deliveries.basePrice}</dt>
+          <dd>{format.cents(amounts.base)}</dd>
           <dt className={fulfilled ? undefined : styles.expected}>
-            {formatPercentage(contract.contractBonus)} contract{fulfilled ? '' : ' (expected)'}
+            {(fulfilled ? t.deliveries.contractShare : t.deliveries.contractShareExpected)(
+              format.percentage(contract.contractBonus),
+            )}
           </dt>
           <dd className={fulfilled ? undefined : styles.expected}>
-            {formatCents(amounts.contractBonus)}
+            {format.cents(amounts.contractBonus)}
           </dd>
-          <dt>{formatPercentage(contract.quantityBonus)} quantity</dt>
-          <dd>{formatCents(amounts.quantityBonus)}</dd>
-          <dt>Skinning</dt>
-          <dd>{formatCents(amounts.skinning)}</dd>
-          <dt className={styles.total}>Total</dt>
-          <dd className={styles.total}>{formatCents(amounts.total)}</dd>
-          <dt>Average per pelt</dt>
-          <dd>{pelts ? formatCents(amounts.average) : '—'}</dd>
+          <dt>{t.deliveries.quantityShare(format.percentage(contract.quantityBonus))}</dt>
+          <dd>{format.cents(amounts.quantityBonus)}</dd>
+          <dt>{t.deliveries.skinning}</dt>
+          <dd>{format.cents(amounts.skinning)}</dd>
+          <dt className={styles.total}>{t.common.total}</dt>
+          <dd className={styles.total}>{format.cents(amounts.total)}</dd>
+          <dt>{t.contracts.averagePerPelt}</dt>
+          <dd>{pelts ? format.cents(amounts.average) : '—'}</dd>
         </dl>
         <p className={styles.note}>
-          {fulfilled
-            ? 'The contract is fulfilled with this delivery.'
-            : `With this delivery, ${String(remaining)} of ${String(contract.quota)} pelts remain. The contract bonus is not in the total until then.`}
+          {fulfilled ? t.deliveries.fulfils : t.deliveries.remaining(remaining, contract.quota)}
         </p>
       </CardContent>
     </Card>
@@ -81,9 +82,10 @@ const usualSkinningOf = (
 
 /** Edits the given delivery, or adds a new one. */
 export function DeliveryForm({ contract, delivery }: { contract: Contract; delivery?: Delivery }) {
+  const { t, format } = useI18n();
   const navigate = useNavigate();
   const [entered, setEntered] = useState(() =>
-    delivery ? deliveryValues(delivery) : newDeliveryValues(contract.year),
+    delivery ? deliveryValues(delivery, format) : newDeliveryValues(contract.year),
   );
   // Skinning follows the number of pelts until it is typed in.
   const [skinningEdited, setSkinningEdited] = useState(
@@ -92,11 +94,11 @@ export function DeliveryForm({ contract, delivery }: { contract: Contract; deliv
   const [submitted, setSubmitted] = useState(false);
   const { mutate, isPending } = useSaveDelivery(contract.year, delivery?.id);
 
-  const usualSkinning = usualSkinningOf(contract, toDelivery(entered));
+  const usualSkinning = format.input(usualSkinningOf(contract, toDelivery(entered)));
   const values = skinningEdited ? entered : { ...entered, skinning: usualSkinning };
 
   // Errors appear on the first submit and then follow the input.
-  const errors = submitted ? validateDelivery(values, contract.year) : {};
+  const errors = submitted ? validateDelivery(values, contract.year, t) : {};
 
   const bind = (name: keyof DeliveryValues) => ({
     name,
@@ -115,7 +117,7 @@ export function DeliveryForm({ contract, delivery }: { contract: Contract; deliv
     event.preventDefault();
     setSubmitted(true);
 
-    if (focusInvalid(event.currentTarget, validateDelivery(values, contract.year))) {
+    if (focusInvalid(event.currentTarget, validateDelivery(values, contract.year, t))) {
       return;
     }
 
@@ -131,12 +133,12 @@ export function DeliveryForm({ contract, delivery }: { contract: Contract; deliv
       <Card>
         <CardContent>
           <form
-            aria-label={delivery ? 'Edit delivery' : 'New delivery'}
+            aria-label={delivery ? t.pages.editDelivery : t.deliveries.form}
             noValidate
             onSubmit={handleSubmit}
           >
             <fieldset className={styles.fields} disabled={isPending}>
-              <Field label="Date" error={errors.date}>
+              <Field label={t.common.date} error={errors.date}>
                 <Input
                   type="date"
                   required
@@ -146,7 +148,7 @@ export function DeliveryForm({ contract, delivery }: { contract: Contract; deliv
                 />
               </Field>
               <div className={styles.row}>
-                <Field label="Pelts" error={errors.pelts}>
+                <Field label={t.deliveries.peltsLabel} error={errors.pelts}>
                   <Input
                     type="text"
                     inputMode="numeric"
@@ -155,7 +157,7 @@ export function DeliveryForm({ contract, delivery }: { contract: Contract; deliv
                     {...bind('pelts')}
                   />
                 </Field>
-                <Field label="Out of class" error={errors.outOfClass}>
+                <Field label={t.deliveries.outOfClass} error={errors.outOfClass}>
                   <Input
                     type="text"
                     inputMode="numeric"
@@ -166,17 +168,23 @@ export function DeliveryForm({ contract, delivery }: { contract: Contract; deliv
                 </Field>
               </div>
               <div className={styles.row}>
-                <Field label={`Base price (${contract.currency})`} error={errors.basePrice}>
+                <Field
+                  label={`${t.deliveries.basePrice} (${contract.currency})`}
+                  error={errors.basePrice}
+                >
                   <Input
                     type="text"
                     inputMode="decimal"
                     required
                     autoComplete="off"
-                    placeholder="0.00"
+                    placeholder={format.amount(0)}
                     {...bind('basePrice')}
                   />
                 </Field>
-                <Field label={`Skinning (${contract.currency})`} error={errors.skinning}>
+                <Field
+                  label={`${t.deliveries.skinning} (${contract.currency})`}
+                  error={errors.skinning}
+                >
                   <Input
                     type="text"
                     inputMode="decimal"
@@ -195,7 +203,7 @@ export function DeliveryForm({ contract, delivery }: { contract: Contract; deliv
                       setSkinningEdited(false);
                     }}
                   >
-                    Use calculated skinning ({usualSkinning})
+                    {t.deliveries.useCalculatedSkinning(usualSkinning)}
                   </Button>
                 </div>
               )}
@@ -204,9 +212,9 @@ export function DeliveryForm({ contract, delivery }: { contract: Contract; deliv
                   to={`/contract?year=${String(contract.year)}`}
                   className={buttonVariants({ variant: 'outline' })}
                 >
-                  Cancel
+                  {t.common.cancel}
                 </Link>
-                <Button type="submit">{isPending ? 'Saving…' : 'Save delivery'}</Button>
+                <Button type="submit">{isPending ? t.common.saving : t.deliveries.save}</Button>
               </div>
             </fieldset>
           </form>

@@ -4,6 +4,9 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { App } from '../../App.tsx';
+import type { User } from './useAuth.ts';
+
+const anica: User = { username: 'anica', language: 'en' };
 
 const seeds = {
   id: 1,
@@ -15,8 +18,8 @@ const seeds = {
 
 /** A server with one session, whose user can be changed by the tests. */
 const server = {
-  user: null as { username: string } | null,
-  signIn: () => Response.json({ username: 'anica' }),
+  user: null as User | null,
+  signIn: () => Response.json(anica),
 };
 
 const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>((url) => {
@@ -26,7 +29,7 @@ const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(
     case '/api/auth/login':
     case '/api/auth/register': {
       const response = server.signIn();
-      server.user = response.ok ? { username: 'anica' } : null;
+      server.user = response.ok ? anica : null;
       return Promise.resolve(response);
     }
     case '/api/auth/logout':
@@ -69,7 +72,7 @@ describe('authentication', () => {
     );
     vi.stubGlobal('fetch', fetchMock);
     server.user = null;
-    server.signIn = () => Response.json({ username: 'anica' });
+    server.signIn = () => Response.json(anica);
   });
 
   afterEach(() => {
@@ -135,16 +138,16 @@ describe('authentication', () => {
     expect(await screen.findByText('This username is taken.')).toBeInTheDocument();
 
     type('Username', 'anica2');
-    server.signIn = () => Response.json({ username: 'anica' }, { status: 201 });
+    server.signIn = () => Response.json(anica, { status: 201 });
     click('Create account');
     expect(await screen.findByRole('navigation', { name: 'Main' })).toBeInTheDocument();
     expect(requestsTo('/api/auth/register')[1]?.[1]?.body).toBe(
-      JSON.stringify({ username: 'anica2', password: 'password' }),
+      JSON.stringify({ username: 'anica2', password: 'password', language: 'en' }),
     );
   });
 
   it('logs out and does not show the old data to the next user', async () => {
-    server.user = { username: 'anica' };
+    server.user = anica;
     renderApp('/expenses');
     await screen.findByText('Seeds');
 
@@ -160,7 +163,7 @@ describe('authentication', () => {
   });
 
   it('opens the login page when the session has expired', async () => {
-    server.user = { username: 'anica' };
+    server.user = anica;
     renderApp('/');
     const link = await screen.findByRole('link', { name: 'Expenses' });
 

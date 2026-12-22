@@ -4,6 +4,7 @@ import { Button, buttonVariants } from '../../components/ui/button.tsx';
 import { Field, FieldControl } from '../../components/ui/field.tsx';
 import { Input } from '../../components/ui/input.tsx';
 import { NativeSelect } from '../../components/ui/native-select.tsx';
+import { useI18n } from '../../i18n/i18n.ts';
 import {
   currencies,
   descriptionLimit,
@@ -16,12 +17,13 @@ import styles from './ExpenseForm.module.css';
 import { useCreateExpense } from './useCreateExpense.ts';
 
 export function ExpenseForm() {
+  const { t, format } = useI18n();
   const [values, setValues] = useState(emptyExpense);
   const [submitted, setSubmitted] = useState(false);
   const { mutate, isPending } = useCreateExpense();
 
   // Errors appear on the first submit and then follow the input.
-  const errors = submitted ? validateExpense(values) : {};
+  const errors = submitted ? validateExpense(values, t) : {};
 
   const bind = (name: keyof ExpenseValues) => ({
     name,
@@ -36,7 +38,7 @@ export function ExpenseForm() {
     event.preventDefault();
     setSubmitted(true);
 
-    const [invalid] = Object.keys(validateExpense(values));
+    const [invalid] = Object.keys(validateExpense(values, t));
 
     if (invalid) {
       const control = event.currentTarget.elements.namedItem(invalid);
@@ -54,12 +56,12 @@ export function ExpenseForm() {
   };
 
   return (
-    <form aria-label="New expense" noValidate onSubmit={handleSubmit}>
+    <form aria-label={t.expenses.form} noValidate onSubmit={handleSubmit}>
       <fieldset className={styles.fields} disabled={isPending}>
-        <Field label="Date" error={errors.date}>
+        <Field label={t.common.date} error={errors.date}>
           <Input type="date" required {...bind('date')} />
         </Field>
-        <Field label="Description" error={errors.description}>
+        <Field label={t.common.description} error={errors.description}>
           <Input
             type="text"
             required
@@ -69,18 +71,18 @@ export function ExpenseForm() {
           />
         </Field>
         <div className={styles.row}>
-          <Field label="Amount" error={errors.amount}>
+          <Field label={t.common.amount} error={errors.amount}>
             {/* Not a number input, which would reject a decimal comma in some browsers. */}
             <Input
               type="text"
               inputMode="decimal"
               required
               autoComplete="off"
-              placeholder="0.00"
+              placeholder={format.amount(0)}
               {...bind('amount')}
             />
           </Field>
-          <Field label="Currency">
+          <Field label={t.common.currency}>
             <FieldControl
               render={
                 <NativeSelect>
@@ -95,9 +97,9 @@ export function ExpenseForm() {
         </div>
         <div className={styles.actions}>
           <Link to="/expenses" className={buttonVariants({ variant: 'outline' })}>
-            Cancel
+            {t.common.cancel}
           </Link>
-          <Button type="submit">{isPending ? 'Saving…' : 'Save expense'}</Button>
+          <Button type="submit">{isPending ? t.common.saving : t.expenses.save}</Button>
         </div>
       </fieldset>
     </form>

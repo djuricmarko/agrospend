@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, apiDelete, apiGet, apiPost, apiPut } from '../../api/client.ts';
 import { toast } from '../../components/ui/toast.tsx';
+import type { Messages } from '../../i18n/en.ts';
+import { useI18n } from '../../i18n/i18n.ts';
 
 export interface NewDelivery {
   date: string;
@@ -40,19 +42,18 @@ export function useContracts() {
   });
 }
 
-function showError(title: string, error: Error) {
+function showError(title: string, error: Error, t: Messages) {
   toast.add({
     type: 'error',
     priority: 'high',
     title,
     description:
-      error instanceof ApiError && error.status < 500
-        ? 'The server rejected the data.'
-        : 'The server is not available. Try again.',
+      error instanceof ApiError && error.status < 500 ? t.errors.rejected : t.errors.unavailable,
   });
 }
 
 export function useSaveContract({ isNew }: { isNew: boolean }) {
+  const { t } = useI18n();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -62,18 +63,23 @@ export function useSaveContract({ isNew }: { isNew: boolean }) {
         : apiPut<ContractTerms>(`/contracts/${String(year)}`, terms),
     networkMode: 'always',
     onSuccess: async ({ year }) => {
-      toast.add({ type: 'success', title: 'Contract saved', description: `Year ${String(year)}` });
+      toast.add({
+        type: 'success',
+        title: t.contracts.saved,
+        description: t.contracts.savedYear(year),
+      });
       // Awaited, so the contract is in the list before the form opens its page.
       await queryClient.invalidateQueries({ queryKey });
     },
     onError: (error) => {
-      showError('Could not save the contract', error);
+      showError(t.contracts.saveFailed, error, t);
     },
   });
 }
 
 /** Adds a delivery, or replaces the one with the given id. */
 export function useSaveDelivery(year: number, id?: number) {
+  const { t } = useI18n();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -85,29 +91,30 @@ export function useSaveDelivery(year: number, id?: number) {
     onSuccess: async ({ pelts }) => {
       toast.add({
         type: 'success',
-        title: id === undefined ? 'Delivery added' : 'Delivery saved',
-        description: `${String(pelts)} ${pelts === 1 ? 'pelt' : 'pelts'}`,
+        title: id === undefined ? t.deliveries.added : t.deliveries.saved,
+        description: t.deliveries.pelts(pelts),
       });
       await queryClient.invalidateQueries({ queryKey });
     },
     onError: (error) => {
-      showError('Could not save the delivery', error);
+      showError(t.deliveries.saveFailed, error, t);
     },
   });
 }
 
 export function useDeleteDelivery(year: number) {
+  const { t } = useI18n();
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (id: number) => apiDelete(`/contracts/${String(year)}/deliveries/${String(id)}`),
     networkMode: 'always',
     onSuccess: async () => {
-      toast.add({ type: 'success', title: 'Delivery deleted' });
+      toast.add({ type: 'success', title: t.deliveries.deleted });
       await queryClient.invalidateQueries({ queryKey });
     },
     onError: (error) => {
-      showError('Could not delete the delivery', error);
+      showError(t.deliveries.deleteFailed, error, t);
     },
   });
 }

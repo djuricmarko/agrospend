@@ -1,4 +1,3 @@
-import { shortMonths } from './format.ts';
 import type { Stats } from './useStats.ts';
 
 export interface MonthRow {
@@ -11,8 +10,8 @@ export interface MonthRow {
   previousCumulative: number;
 }
 
-/** Chart rows for the twelve months. `today` is a `YYYY-MM-DD` date. */
-export function monthRows(stats: Stats, year: number, today: string): MonthRow[] {
+/** Chart rows for the twelve months, with their names. `today` is a `YYYY-MM-DD` date. */
+export function monthRows(stats: Stats, year: number, today: string, names: string[]): MonthRow[] {
   // The running total ends with the current month, or later if later expenses are entered.
   const lastEntered = stats.months.findLastIndex((month) => month.count > 0);
   const currentMonth = Number(today.slice(5, 7)) - 1;
@@ -27,7 +26,7 @@ export function monthRows(stats: Stats, year: number, today: string): MonthRow[]
     previousCents += Math.round(Number(month.previousTotal) * 100);
 
     return {
-      month: shortMonths[index] ?? '',
+      month: names[index] ?? '',
       current: Number(month.total),
       previous: Number(month.previousTotal),
       count: month.count,

@@ -4,6 +4,7 @@ import { Button, buttonVariants } from '../../components/ui/button.tsx';
 import { Field, FieldControl } from '../../components/ui/field.tsx';
 import { Input } from '../../components/ui/input.tsx';
 import { NativeSelect } from '../../components/ui/native-select.tsx';
+import { useI18n } from '../../i18n/i18n.ts';
 import { currencies } from '../expenses/expenseForm.ts';
 import {
   focusInvalid,
@@ -22,13 +23,14 @@ export function ContractForm({
   initialValues: ContractValues;
   otherYears?: number[];
 }) {
+  const { t } = useI18n();
   const isNew = otherYears !== undefined;
   const navigate = useNavigate();
   const [values, setValues] = useState(initialValues);
   const [submitted, setSubmitted] = useState(false);
   const { mutate, isPending } = useSaveContract({ isNew });
 
-  const validate = () => validateContract(values, otherYears ?? []);
+  const validate = () => validateContract(values, otherYears ?? [], t);
   // Errors appear on the first submit and then follow the input. While saving, the new contract
   // may already be in the list, which is not an error.
   const errors = submitted && !isPending ? validate() : {};
@@ -59,13 +61,13 @@ export function ContractForm({
 
   return (
     <form
-      aria-label={isNew ? 'New contract' : `Contract for ${values.year}`}
+      aria-label={isNew ? t.pages.newContract : t.contracts.formFor(values.year)}
       noValidate
       onSubmit={handleSubmit}
     >
       <fieldset className={styles.fields} disabled={isPending}>
         <div className={styles.row}>
-          <Field label="Year" error={errors.year}>
+          <Field label={t.common.year} error={errors.year}>
             <Input
               type="text"
               inputMode="numeric"
@@ -75,7 +77,7 @@ export function ContractForm({
               {...bind('year')}
             />
           </Field>
-          <Field label="Pelts to deliver" error={errors.quota}>
+          <Field label={t.contracts.quota} error={errors.quota}>
             <Input
               type="text"
               inputMode="numeric"
@@ -87,7 +89,7 @@ export function ContractForm({
           </Field>
         </div>
         <div className={styles.row}>
-          <Field label="Contract bonus (%)" error={errors.contractBonus}>
+          <Field label={t.contracts.contractBonus} error={errors.contractBonus}>
             <Input
               type="text"
               inputMode="decimal"
@@ -96,7 +98,7 @@ export function ContractForm({
               {...bind('contractBonus')}
             />
           </Field>
-          <Field label="Quantity bonus (%)" error={errors.quantityBonus}>
+          <Field label={t.contracts.quantityBonus} error={errors.quantityBonus}>
             <Input
               type="text"
               inputMode="decimal"
@@ -106,12 +108,9 @@ export function ContractForm({
             />
           </Field>
         </div>
-        <p className={styles.note}>
-          The contract bonus counts once all the pelts are delivered. The quantity bonus always
-          counts.
-        </p>
+        <p className={styles.note}>{t.contracts.bonusNote}</p>
         <div className={styles.row}>
-          <Field label="Skinning price per pelt" error={errors.skinningPrice}>
+          <Field label={t.contracts.skinningPrice} error={errors.skinningPrice}>
             <Input
               type="text"
               inputMode="decimal"
@@ -120,7 +119,7 @@ export function ContractForm({
               {...bind('skinningPrice')}
             />
           </Field>
-          <Field label="Currency">
+          <Field label={t.common.currency}>
             <FieldControl
               render={
                 <NativeSelect>
@@ -138,9 +137,9 @@ export function ContractForm({
             to={isNew ? '/contract' : `/contract?year=${values.year}`}
             className={buttonVariants({ variant: 'outline' })}
           >
-            Cancel
+            {t.common.cancel}
           </Link>
-          <Button type="submit">{isPending ? 'Saving…' : 'Save contract'}</Button>
+          <Button type="submit">{isPending ? t.common.saving : t.contracts.save}</Button>
         </div>
       </fieldset>
     </form>

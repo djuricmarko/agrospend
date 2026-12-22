@@ -1,3 +1,5 @@
+import type { Messages } from '../../i18n/en.ts';
+
 export interface ExpenseFilterValues {
   search: string;
   currency: string;
@@ -30,14 +32,14 @@ function isAmount(value: string) {
   return /^\d{1,10}(\.\d{1,2})?$/.test(value);
 }
 
-export function validateFilters(filters: ExpenseFilterValues): ExpenseFilterErrors {
+export function validateFilters(filters: ExpenseFilterValues, t: Messages): ExpenseFilterErrors {
   const errors: ExpenseFilterErrors = {};
 
   for (const name of ['amountMin', 'amountMax'] as const) {
     const amount = normalizeAmount(filters[name]);
 
     if (amount && !isAmount(amount)) {
-      errors[name] = 'Enter a number, such as 1250,50.';
+      errors[name] = t.validation.number;
     }
   }
 

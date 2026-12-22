@@ -130,7 +130,7 @@ describe('DashboardPage', () => {
 
 describe('monthRows', () => {
   it('ends the running total of the current year with the current month', () => {
-    const rows = monthRows(stats, 2026, '2026-05-15');
+    const rows = monthRows(stats, 2026, '2026-05-15', []);
 
     expect(rows.map((row) => row.cumulative).slice(0, 6)).toEqual([
       1000,
@@ -144,6 +144,6 @@ describe('monthRows', () => {
   });
 
   it('covers the whole of a past year', () => {
-    expect(monthRows(stats, 2025, '2026-05-15')[11]?.cumulative).toBe(3000);
+    expect(monthRows(stats, 2025, '2026-05-15', [])[11]?.cumulative).toBe(3000);
   });
 });

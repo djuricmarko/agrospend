@@ -1,6 +1,6 @@
 import { useTable, type PaginationState, type SortingState } from '@tanstack/react-table';
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '../../components/ui/alert.tsx';
 import { Button } from '../../components/ui/button.tsx';
 import {
@@ -11,7 +11,8 @@ import {
   TableHeader,
   TableRow,
 } from '../../components/ui/table.tsx';
-import { columns, features } from './expenseColumns.tsx';
+import { useI18n } from '../../i18n/i18n.ts';
+import { createColumns, features } from './expenseColumns.tsx';
 import { ExpenseFilters } from './ExpenseFilters.tsx';
 import { filterParams, noFilters } from './expenseFilters.ts';
 import styles from './ExpenseTable.module.css';
@@ -24,6 +25,8 @@ const filterDelay = 300;
 const noRows: Expense[] = [];
 
 export function ExpenseTable() {
+  const { t, format } = useI18n();
+  const columns = useMemo(() => createColumns(t, format), [t, format]);
   const [filters, setFilters] = useState(noFilters);
   const [appliedFilters, setAppliedFilters] = useState(noFilters);
   const [sorting, setSorting] = useState<SortingState>([{ id: 'date', desc: true }]);
@@ -84,12 +87,12 @@ export function ExpenseTable() {
     }
 
     if (!data) {
-      return 'Loading…';
+      return t.common.loading;
     }
 
     return Object.keys(filterParams(appliedFilters)).length
-      ? 'No expenses match the filters.'
-      : 'No expenses yet.';
+      ? t.expenses.noMatches
+      : t.expenses.empty;
   };
 
   return (
@@ -103,16 +106,16 @@ export function ExpenseTable() {
       />
       {isError && (
         <Alert variant="destructive">
-          <AlertTitle>Could not load the expenses</AlertTitle>
+          <AlertTitle>{t.expenses.loadFailed}</AlertTitle>
           <AlertDescription>
             <Button variant="outline" size="sm" onClick={() => void refetch()}>
-              Try again
+              {t.common.tryAgain}
             </Button>
           </AlertDescription>
         </Alert>
       )}
       <div className={styles.frame} data-stale={isPlaceholderData || undefined}>
-        <Table aria-label="Expenses" aria-busy={!isError && (!data || isPlaceholderData)}>
+        <Table aria-label={t.pages.expenses} aria-busy={!isError && (!data || isPlaceholderData)}>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>

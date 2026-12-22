@@ -40,6 +40,15 @@ password cannot be reset. Expenses, contracts and deliveries belong to the user 
 added users also creates it when the database already has data, which then belongs to `anica`. The
 password is public, so do not keep this user on a server that others can reach.
 
+## Languages
+
+The interface is in English and in Serbian (Latin script). The choice is stored in `users.language`, so
+it follows the user to other browsers. Without a user, the login page uses the language last used in
+the browser, or else the browser's own.
+
+- `web/src/i18n/en.ts` and `sr.ts` hold the texts. A text that is missing in one is a type error.
+- Components read texts with `t` and format numbers and dates with `format`, both from `useI18n()`.
+
 ## UI
 
 [shadcn/ui](https://ui.shadcn.com) with the default theme (`base-nova` style, `neutral` colors) on

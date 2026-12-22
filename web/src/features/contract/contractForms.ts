@@ -1,3 +1,5 @@
+import type { Messages } from '../../i18n/en.ts';
+import type { Format } from '../../i18n/format.ts';
 import { today } from '../expenses/expenseForm.ts';
 import type { Contract, ContractTerms, NewDelivery } from './useContracts.ts';
 
@@ -15,54 +17,55 @@ const isCount = (value: string) => /^\d{1,7}$/.test(value) && Number(value) <= 1
 const isPrice = (value: string) => /^\d{1,8}(\.\d{1,2})?$/.test(value);
 const isPercentage = (value: string) => /^\d{1,3}(\.\d{1,2})?$/.test(value) && Number(value) <= 100;
 
-const priceError = 'Enter a number with up to 2 decimals, such as 1250,50.';
-const percentageError = 'Enter a percentage from 0 to 100.';
-
 /** The terms rarely change, so a new contract starts with those of the previous one. */
-export function newContractValues(previous: Contract | undefined, year: number): ContractValues {
+export function newContractValues(
+  previous: Contract | undefined,
+  year: number,
+  format: Format,
+): ContractValues {
   return {
     year: String(year),
     quota: '',
-    contractBonus: String(Number(previous?.contractBonus ?? 8)),
-    quantityBonus: String(Number(previous?.quantityBonus ?? 4)),
-    skinningPrice: previous?.skinningPrice ?? '4.50',
+    contractBonus: format.input(String(Number(previous?.contractBonus ?? 8))),
+    quantityBonus: format.input(String(Number(previous?.quantityBonus ?? 4))),
+    skinningPrice: format.input(previous?.skinningPrice ?? '4.50'),
     currency: previous?.currency ?? 'USD',
   };
 }
 
-export function contractValues(contract: Contract): ContractValues {
+export function contractValues(contract: Contract, format: Format): ContractValues {
   return {
-    ...newContractValues(contract, contract.year),
+    ...newContractValues(contract, contract.year, format),
     quota: String(contract.quota),
   };
 }
 
 /** `otherYears` already have a contract. */
-export function validateContract(values: ContractValues, otherYears: number[]) {
+export function validateContract(values: ContractValues, otherYears: number[], t: Messages) {
   const errors: Errors<ContractValues> = {};
   const year = values.year.trim();
   const quota = values.quota.trim();
 
   if (!/^[1-9]\d{3}$/.test(year)) {
-    errors.year = 'Enter a year, such as 2026.';
+    errors.year = t.contracts.enterYear;
   } else if (otherYears.includes(Number(year))) {
-    errors.year = `There is already a contract for ${year}.`;
+    errors.year = t.contracts.yearTaken(year);
   }
 
   if (!isCount(quota) || Number(quota) === 0) {
-    errors.quota = 'Enter a whole number greater than zero.';
+    errors.quota = t.validation.positiveCount;
   }
 
   if (!isPercentage(normalize(values.contractBonus))) {
-    errors.contractBonus = percentageError;
+    errors.contractBonus = t.validation.percentage;
   }
 
   if (!isPercentage(normalize(values.quantityBonus))) {
-    errors.quantityBonus = percentageError;
+    errors.quantityBonus = t.validation.percentage;
   }
 
   if (!isPrice(normalize(values.skinningPrice))) {
-    errors.skinningPrice = priceError;
+    errors.skinningPrice = t.validation.price;
   }
 
   return errors;
@@ -91,43 +94,43 @@ export function newDeliveryValues(year: number): DeliveryValues {
   };
 }
 
-export function deliveryValues(delivery: NewDelivery): DeliveryValues {
+export function deliveryValues(delivery: NewDelivery, format: Format): DeliveryValues {
   return {
     date: delivery.date,
     pelts: String(delivery.pelts),
     outOfClass: String(delivery.outOfClass),
-    basePrice: delivery.basePrice,
-    skinning: delivery.skinning,
+    basePrice: format.input(delivery.basePrice),
+    skinning: format.input(delivery.skinning),
   };
 }
 
-export function validateDelivery(values: DeliveryValues, year: number) {
+export function validateDelivery(values: DeliveryValues, year: number, t: Messages) {
   const errors: Errors<DeliveryValues> = {};
   const pelts = values.pelts.trim();
   const outOfClass = values.outOfClass.trim();
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(values.date)) {
-    errors.date = 'Enter a valid date.';
+    errors.date = t.validation.date;
   } else if (Number(values.date.slice(0, 4)) !== year) {
-    errors.date = `The date must be in ${String(year)}, the year of the contract.`;
+    errors.date = t.deliveries.dateOutsideYear(year);
   }
 
   if (!isCount(pelts) || Number(pelts) === 0) {
-    errors.pelts = 'Enter a whole number greater than zero.';
+    errors.pelts = t.validation.positiveCount;
   }
 
   if (!isCount(outOfClass)) {
-    errors.outOfClass = 'Enter a whole number, or 0.';
+    errors.outOfClass = t.validation.count;
   } else if (!errors.pelts && Number(outOfClass) > Number(pelts)) {
-    errors.outOfClass = 'There cannot be more than delivered.';
+    errors.outOfClass = t.deliveries.tooManyOutOfClass;
   }
 
   if (!isPrice(normalize(values.basePrice))) {
-    errors.basePrice = priceError;
+    errors.basePrice = t.validation.price;
   }
 
   if (!isPrice(normalize(values.skinning))) {
-    errors.skinning = priceError;
+    errors.skinning = t.validation.price;
   }
 
   return errors;

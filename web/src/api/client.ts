@@ -52,6 +52,10 @@ export function apiPost<T>(path: string, body: unknown): Promise<T> {
   return send<T>('POST', path, body);
 }
 
+export function apiPatch<T>(path: string, body: unknown): Promise<T> {
+  return send<T>('PATCH', path, body);
+}
+
 export function apiPut<T>(path: string, body: unknown): Promise<T> {
   return send<T>('PUT', path, body);
 }

@@ -2,6 +2,8 @@ import { SproutIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, Navigate, useLocation, type Location } from 'react-router';
 import { Card, CardContent } from '../../components/ui/card.tsx';
+import { useI18n } from '../../i18n/i18n.ts';
+import { LanguageSelect } from '../../i18n/LanguageSelect.tsx';
 import styles from './auth.module.css';
 import { AuthForm } from './AuthForm.tsx';
 import { useUser } from './useAuth.ts';
@@ -33,6 +35,7 @@ function AuthPage({ title, children }: { title: string; children: ReactNode }) {
           {children}
         </CardContent>
       </Card>
+      <LanguageSelect />
     </main>
   );
 }
@@ -49,22 +52,26 @@ function SwitchLink({ to, children }: { to: string; children: ReactNode }) {
 }
 
 export function LoginPage() {
+  const { t } = useI18n();
+
   return (
-    <AuthPage title="Log in">
+    <AuthPage title={t.auth.logIn}>
       <AuthForm />
       <p className={styles.switch}>
-        No account yet? <SwitchLink to="/register">Create one</SwitchLink>
+        {t.auth.noAccount} <SwitchLink to="/register">{t.auth.createOne}</SwitchLink>
       </p>
     </AuthPage>
   );
 }
 
 export function RegisterPage() {
+  const { t } = useI18n();
+
   return (
-    <AuthPage title="Create an account">
+    <AuthPage title={t.auth.createAccountTitle}>
       <AuthForm isNew />
       <p className={styles.switch}>
-        Already have an account? <SwitchLink to="/login">Log in</SwitchLink>
+        {t.auth.haveAccount} <SwitchLink to="/login">{t.auth.logIn}</SwitchLink>
       </p>
     </AuthPage>
   );

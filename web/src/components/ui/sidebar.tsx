@@ -12,6 +12,7 @@ import {
   type ComponentProps,
 } from 'react';
 import { useIsMobile } from '../../hooks/use-mobile.ts';
+import { useI18n } from '../../i18n/i18n.ts';
 import { cn } from '../../lib/utils.ts';
 import { Button } from './button.tsx';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from './sheet.tsx';
@@ -91,6 +92,7 @@ function SidebarProvider({ className, children, ...props }: ComponentProps<'div'
 }
 
 function Sidebar({ children }: Pick<ComponentProps<'div'>, 'children'>) {
+  const { t } = useI18n();
   const { isMobile, open, openMobile, setOpenMobile } = useSidebar();
 
   if (isMobile) {
@@ -104,8 +106,8 @@ function Sidebar({ children }: Pick<ComponentProps<'div'>, 'children'>) {
           className={styles.mobile}
         >
           <SheetHeader className={styles.srOnly}>
-            <SheetTitle>Sidebar</SheetTitle>
-            <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+            <SheetTitle>{t.layout.sidebar}</SheetTitle>
+            <SheetDescription>{t.layout.sidebarDescription}</SheetDescription>
           </SheetHeader>
           <div className={styles.inner}>{children}</div>
         </SheetContent>
@@ -133,6 +135,7 @@ function Sidebar({ children }: Pick<ComponentProps<'div'>, 'children'>) {
 function SidebarTrigger(
   props: Omit<ComponentProps<typeof Button>, 'children' | 'onClick' | 'size' | 'variant'>,
 ) {
+  const { t } = useI18n();
   const { isMobile, open, openMobile, toggleSidebar } = useSidebar();
 
   return (
@@ -140,7 +143,7 @@ function SidebarTrigger(
       data-slot="sidebar-trigger"
       variant="ghost"
       size="icon-sm"
-      aria-label="Toggle sidebar"
+      aria-label={t.layout.toggleSidebar}
       // Not aria-expanded: Button would then show its pressed background while the sidebar is open.
       aria-pressed={isMobile ? openMobile : open}
       onClick={toggleSidebar}

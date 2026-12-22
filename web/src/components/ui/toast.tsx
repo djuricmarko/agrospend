@@ -1,5 +1,6 @@
 import { Toast as ToastPrimitive } from '@base-ui/react/toast';
 import { CircleAlertIcon, CircleCheckIcon, XIcon } from 'lucide-react';
+import { useI18n } from '../../i18n/i18n.ts';
 import { Button } from './button.tsx';
 import styles from './toast.module.css';
 
@@ -7,6 +8,7 @@ import styles from './toast.module.css';
 const toast = ToastPrimitive.createToastManager();
 
 function ToastList() {
+  const { t } = useI18n();
   const { toasts } = ToastPrimitive.useToastManager();
 
   return toasts.map((item) => (
@@ -22,7 +24,7 @@ function ToastList() {
           <ToastPrimitive.Description className={styles.description} />
         </div>
         <ToastPrimitive.Close
-          aria-label="Close notification"
+          aria-label={t.layout.closeNotification}
           render={<Button variant="ghost" size="icon-sm" />}
         >
           <XIcon />
@@ -34,10 +36,16 @@ function ToastList() {
 
 /** Renders the toasts added through `toast`. Mount it once. */
 function Toaster() {
+  const { t } = useI18n();
+
   return (
     <ToastPrimitive.Provider toastManager={toast}>
       <ToastPrimitive.Portal>
-        <ToastPrimitive.Viewport data-slot="toast-viewport" className={styles.viewport}>
+        <ToastPrimitive.Viewport
+          data-slot="toast-viewport"
+          aria-label={t.layout.notifications}
+          className={styles.viewport}
+        >
           <ToastList />
         </ToastPrimitive.Viewport>
       </ToastPrimitive.Portal>

@@ -1,7 +1,6 @@
 import { useState, type SubmitEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Button, buttonVariants } from '../../components/ui/button.tsx';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card.tsx';
 import { Field } from '../../components/ui/field.tsx';
 import { Input } from '../../components/ui/input.tsx';
 import { useI18n } from '../../i18n/i18n.ts';
@@ -39,38 +38,32 @@ function Calculation({ contract, values }: { contract: Contract; values: Deliver
   );
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h2>{t.deliveries.calculation(contract.currency)}</h2>
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <dl className={styles.amounts}>
-          <dt>{t.deliveries.basePrice}</dt>
-          <dd>{format.cents(amounts.base)}</dd>
-          <dt className={fulfilled ? undefined : styles.expected}>
-            {(fulfilled ? t.deliveries.contractShare : t.deliveries.contractShareExpected)(
-              format.percentage(contract.contractBonus),
-            )}
-          </dt>
-          <dd className={fulfilled ? undefined : styles.expected}>
-            {format.cents(amounts.contractBonus)}
-          </dd>
-          <dt>{t.deliveries.quantityShare(format.percentage(contract.quantityBonus))}</dt>
-          <dd>{format.cents(amounts.quantityBonus)}</dd>
-          <dt>{t.deliveries.skinning}</dt>
-          <dd>{format.cents(amounts.skinning)}</dd>
-          <dt className={styles.total}>{t.common.total}</dt>
-          <dd className={styles.total}>{format.cents(amounts.total)}</dd>
-          <dt>{t.contracts.averagePerPelt}</dt>
-          <dd>{pelts ? format.cents(amounts.average) : '—'}</dd>
-        </dl>
-        <p className={styles.note}>
-          {fulfilled ? t.deliveries.fulfils : t.deliveries.remaining(remaining, contract.quota)}
-        </p>
-      </CardContent>
-    </Card>
+    <section className={styles.calculation}>
+      <h2>{t.deliveries.calculation(contract.currency)}</h2>
+      <dl className={styles.amounts}>
+        <dt>{t.deliveries.basePrice}</dt>
+        <dd>{format.cents(amounts.base)}</dd>
+        <dt className={fulfilled ? undefined : styles.expected}>
+          {(fulfilled ? t.deliveries.contractShare : t.deliveries.contractShareExpected)(
+            format.percentage(contract.contractBonus),
+          )}
+        </dt>
+        <dd className={fulfilled ? undefined : styles.expected}>
+          {format.cents(amounts.contractBonus)}
+        </dd>
+        <dt>{t.deliveries.quantityShare(format.percentage(contract.quantityBonus))}</dt>
+        <dd>{format.cents(amounts.quantityBonus)}</dd>
+        <dt>{t.deliveries.skinning}</dt>
+        <dd>{format.cents(amounts.skinning)}</dd>
+        <dt className={styles.total}>{t.common.total}</dt>
+        <dd className={styles.total}>{format.cents(amounts.total)}</dd>
+        <dt>{t.contracts.averagePerPelt}</dt>
+        <dd>{pelts ? format.cents(amounts.average) : '—'}</dd>
+      </dl>
+      <p className={styles.note}>
+        {fulfilled ? t.deliveries.fulfils : t.deliveries.remaining(remaining, contract.quota)}
+      </p>
+    </section>
   );
 }
 
@@ -130,96 +123,92 @@ export function DeliveryForm({ contract, delivery }: { contract: Contract; deliv
 
   return (
     <div className={styles.columns}>
-      <Card>
-        <CardContent>
-          <form
-            aria-label={delivery ? t.pages.editDelivery : t.deliveries.form}
-            noValidate
-            onSubmit={handleSubmit}
-          >
-            <fieldset className={styles.fields} disabled={isPending}>
-              <Field label={t.common.date} error={errors.date}>
-                <Input
-                  type="date"
-                  required
-                  min={`${String(contract.year)}-01-01`}
-                  max={`${String(contract.year)}-12-31`}
-                  {...bind('date')}
-                />
-              </Field>
-              <div className={styles.row}>
-                <Field label={t.deliveries.peltsLabel} error={errors.pelts}>
-                  <Input
-                    type="text"
-                    inputMode="numeric"
-                    required
-                    autoComplete="off"
-                    {...bind('pelts')}
-                  />
-                </Field>
-                <Field label={t.deliveries.outOfClass} error={errors.outOfClass}>
-                  <Input
-                    type="text"
-                    inputMode="numeric"
-                    required
-                    autoComplete="off"
-                    {...bind('outOfClass')}
-                  />
-                </Field>
-              </div>
-              <div className={styles.row}>
-                <Field
-                  label={`${t.deliveries.basePrice} (${contract.currency})`}
-                  error={errors.basePrice}
-                >
-                  <Input
-                    type="text"
-                    inputMode="decimal"
-                    required
-                    autoComplete="off"
-                    placeholder={format.amount(0)}
-                    {...bind('basePrice')}
-                  />
-                </Field>
-                <Field
-                  label={`${t.deliveries.skinning} (${contract.currency})`}
-                  error={errors.skinning}
-                >
-                  <Input
-                    type="text"
-                    inputMode="decimal"
-                    required
-                    autoComplete="off"
-                    {...bind('skinning')}
-                  />
-                </Field>
-              </div>
-              {skinningEdited && (
-                <div className={styles.actions}>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setSkinningEdited(false);
-                    }}
-                  >
-                    {t.deliveries.useCalculatedSkinning(usualSkinning)}
-                  </Button>
-                </div>
-              )}
-              <div className={styles.actions}>
-                <Link
-                  to={`/contract?year=${String(contract.year)}`}
-                  className={buttonVariants({ variant: 'outline' })}
-                >
-                  {t.common.cancel}
-                </Link>
-                <Button type="submit">{isPending ? t.common.saving : t.deliveries.save}</Button>
-              </div>
-            </fieldset>
-          </form>
-        </CardContent>
-      </Card>
+      <form
+        aria-label={delivery ? t.pages.editDelivery : t.deliveries.form}
+        noValidate
+        onSubmit={handleSubmit}
+      >
+        <fieldset className={styles.fields} disabled={isPending}>
+          <Field label={t.common.date} error={errors.date}>
+            <Input
+              type="date"
+              required
+              min={`${String(contract.year)}-01-01`}
+              max={`${String(contract.year)}-12-31`}
+              {...bind('date')}
+            />
+          </Field>
+          <div className={styles.row}>
+            <Field label={t.deliveries.peltsLabel} error={errors.pelts}>
+              <Input
+                type="text"
+                inputMode="numeric"
+                required
+                autoComplete="off"
+                {...bind('pelts')}
+              />
+            </Field>
+            <Field label={t.deliveries.outOfClass} error={errors.outOfClass}>
+              <Input
+                type="text"
+                inputMode="numeric"
+                required
+                autoComplete="off"
+                {...bind('outOfClass')}
+              />
+            </Field>
+          </div>
+          <div className={styles.row}>
+            <Field
+              label={`${t.deliveries.basePrice} (${contract.currency})`}
+              error={errors.basePrice}
+            >
+              <Input
+                type="text"
+                inputMode="decimal"
+                required
+                autoComplete="off"
+                placeholder={format.amount(0)}
+                {...bind('basePrice')}
+              />
+            </Field>
+            <Field
+              label={`${t.deliveries.skinning} (${contract.currency})`}
+              error={errors.skinning}
+            >
+              <Input
+                type="text"
+                inputMode="decimal"
+                required
+                autoComplete="off"
+                {...bind('skinning')}
+              />
+            </Field>
+          </div>
+          {skinningEdited && (
+            <div className={styles.actions}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setSkinningEdited(false);
+                }}
+              >
+                {t.deliveries.useCalculatedSkinning(usualSkinning)}
+              </Button>
+            </div>
+          )}
+          <div className={styles.actions}>
+            <Link
+              to={`/contract?year=${String(contract.year)}`}
+              className={buttonVariants({ variant: 'outline' })}
+            >
+              {t.common.cancel}
+            </Link>
+            <Button type="submit">{isPending ? t.common.saving : t.deliveries.save}</Button>
+          </div>
+        </fieldset>
+      </form>
       <Calculation
         contract={{
           ...contract,

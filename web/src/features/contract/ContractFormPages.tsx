@@ -1,5 +1,4 @@
 import { useSearchParams } from 'react-router';
-import { Card, CardContent } from '../../components/ui/card.tsx';
 import { useI18n } from '../../i18n/i18n.ts';
 import { Page } from '../../layout/Page.tsx';
 import { today } from '../expenses/expenseForm.ts';
@@ -7,7 +6,6 @@ import { ContractForm } from './ContractForm.tsx';
 import { contractValues, newContractValues } from './contractForms.ts';
 import { ContractLoader } from './ContractLoader.tsx';
 import { DeliveryForm } from './DeliveryForm.tsx';
-import styles from './forms.module.css';
 import { useSelectedContract } from './useSelectedContract.ts';
 
 function NoContract() {
@@ -20,17 +18,13 @@ export function NewContractPage() {
   const { t, format } = useI18n();
 
   return (
-    <Page title={t.pages.newContract}>
+    <Page title={t.pages.newContract} centered>
       <ContractLoader>
         {(contracts) => (
-          <Card className={styles.card}>
-            <CardContent>
-              <ContractForm
-                initialValues={newContractValues(contracts[0], Number(today().slice(0, 4)), format)}
-                otherYears={contracts.map(({ year }) => year)}
-              />
-            </CardContent>
-          </Card>
+          <ContractForm
+            initialValues={newContractValues(contracts[0], Number(today().slice(0, 4)), format)}
+            otherYears={contracts.map(({ year }) => year)}
+          />
         )}
       </ContractLoader>
     </Page>
@@ -42,20 +36,13 @@ export function EditContractPage() {
   const selectContract = useSelectedContract();
 
   return (
-    <Page title={t.pages.editContract}>
+    <Page title={t.pages.editContract} centered>
       <ContractLoader>
         {(contracts) => {
           const contract = selectContract(contracts);
 
           return contract ? (
-            <Card className={styles.card}>
-              <CardContent>
-                <ContractForm
-                  key={contract.year}
-                  initialValues={contractValues(contract, format)}
-                />
-              </CardContent>
-            </Card>
+            <ContractForm key={contract.year} initialValues={contractValues(contract, format)} />
           ) : (
             <NoContract />
           );
@@ -70,7 +57,7 @@ export function NewDeliveryPage() {
   const selectContract = useSelectedContract();
 
   return (
-    <Page title={t.pages.newDelivery}>
+    <Page title={t.pages.newDelivery} centered="wide">
       <ContractLoader>
         {(contracts) => {
           const contract = selectContract(contracts);
@@ -92,7 +79,7 @@ export function EditDeliveryPage() {
   const [searchParams] = useSearchParams();
 
   return (
-    <Page title={t.pages.editDelivery}>
+    <Page title={t.pages.editDelivery} centered="wide">
       <ContractLoader>
         {(contracts) => {
           const contract = selectContract(contracts);

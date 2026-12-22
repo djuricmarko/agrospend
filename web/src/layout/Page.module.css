@@ -5,6 +5,19 @@
   padding: 1.5rem 1rem;
 }
 
+.centered {
+  flex: 1;
+  justify-content: center;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.wide {
+  max-width: 58rem;
+}
+
 .title {
   font-size: 1.5rem;
   font-weight: 600;

@@ -1,11 +1,54 @@
 // After changing this file run `npm run db:generate` and `npm run db:migrate`.
 import { sql } from 'drizzle-orm';
-import { char, check, date, index, integer, numeric, pgTable, text } from 'drizzle-orm/pg-core';
+import {
+  char,
+  check,
+  date,
+  foreignKey,
+  index,
+  integer,
+  numeric,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core';
+
+export const users = pgTable(
+  'users',
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    // In lowercase, so names that differ only in letter case cannot be two users.
+    username: text().notNull().unique(),
+    passwordHash: text().notNull(),
+  },
+  (table) => [check('users_username_format', sql`${table.username} ~ '^[a-z0-9._-]{3,32}$'`)],
+);
+
+export const sessions = pgTable(
+  'sessions',
+  {
+    // SHA-256 of the token in the user's cookie.
+    tokenHash: text().primaryKey(),
+    userId: integer()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+  },
+  (table) => [index('sessions_user_id_index').on(table.userId)],
+);
+
+/** The user that a row belongs to. */
+const owner = () =>
+  integer()
+    .notNull()
+    .references(() => users.id);
 
 export const expenses = pgTable(
   'expenses',
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    userId: owner(),
     date: date().notNull(),
     description: text().notNull(),
     // Exact decimal, not floating point. Drizzle reads and writes it as a string.
@@ -13,14 +56,18 @@ export const expenses = pgTable(
     // ISO 4217 code, e.g. RSD or EUR.
     currency: char({ length: 3 }).notNull(),
   },
-  (table) => [check('expenses_currency_format', sql`${table.currency} ~ '^[A-Z]{3}$'`)],
+  (table) => [
+    index('expenses_user_id_date_index').on(table.userId, table.date),
+    check('expenses_currency_format', sql`${table.currency} ~ '^[A-Z]{3}$'`),
+  ],
 );
 
-// One contract per year. The terms are stored with it, so new terms do not change old contracts.
+// One contract per user and year. The terms are stored with it, so new terms do not change old contracts.
 export const contracts = pgTable(
   'contracts',
   {
-    year: integer().primaryKey(),
+    userId: owner(),
+    year: integer().notNull(),
     // The number of pelts to deliver.
     quota: integer().notNull(),
     // Percentages of the base price. The contract bonus is earned when the quota is delivered.
@@ -31,6 +78,7 @@ export const contracts = pgTable(
     currency: char({ length: 3 }).notNull(),
   },
   (table) => [
+    primaryKey({ columns: [table.userId, table.year] }),
     check('contracts_year_range', sql`${table.year} between 1000 and 9999`),
     check('contracts_quota_positive', sql`${table.quota} > 0`),
     check('contracts_contract_bonus_range', sql`${table.contractBonus} between 0 and 100`),
@@ -44,9 +92,9 @@ export const deliveries = pgTable(
   'deliveries',
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    contractYear: integer()
-      .notNull()
-      .references(() => contracts.year),
+    // Together with the year this is the contract, so a delivery has the same owner.
+    userId: integer().notNull(),
+    contractYear: integer().notNull(),
     date: date().notNull(),
     // All delivered pelts, including those out of class.
     pelts: integer().notNull(),
@@ -56,7 +104,11 @@ export const deliveries = pgTable(
     skinning: numeric({ precision: 10, scale: 2 }).notNull(),
   },
   (table) => [
-    index('deliveries_contract_year_index').on(table.contractYear),
+    foreignKey({
+      columns: [table.userId, table.contractYear],
+      foreignColumns: [contracts.userId, contracts.year],
+    }),
+    index('deliveries_user_id_contract_year_index').on(table.userId, table.contractYear),
     check(
       'deliveries_date_in_contract_year',
       sql`extract(year from ${table.date}) = ${table.contractYear}`,

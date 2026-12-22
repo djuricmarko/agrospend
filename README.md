@@ -11,6 +11,7 @@ npm install
 cp server/.env.example server/.env
 npm run db:setup     # creates the role and the dev and test databases
 npm run db:migrate
+npm run db:seed       # optional: the test user and random expenses
 npm run dev
 ```
 
@@ -22,6 +23,22 @@ In development Vite proxies `/api` requests to the server, so CORS is not needed
 
 Server settings live in `server/.env`. `DATABASE_URL` is required, `DATABASE_URL_TEST` is used by the
 tests, and the other settings are optional.
+
+## Users
+
+People register and log in with a username and a password. There is no email address, so a forgotten
+password cannot be reset. Expenses, contracts and deliveries belong to the user who entered them.
+
+- Passwords are stored as scrypt hashes, and usernames in lowercase.
+- A login starts a session of 30 days in the `sessions` table. The browser keeps its token in an
+  `httpOnly` cookie. With `NODE_ENV=production` (the default outside `npm run dev`) the cookie is
+  `Secure`, so the site needs HTTPS.
+- In `server/src/app.ts`, routes registered inside the protected scope answer 401 without a user.
+  Their queries must filter by `userIdOf(request)`.
+
+`npm run db:seed` creates the test user `anica` with the password `cincile123`. The migration that
+added users also creates it when the database already has data, which then belongs to `anica`. The
+password is public, so do not keep this user on a server that others can reach.
 
 ## UI
 
@@ -52,7 +69,7 @@ module passed through `className`, then override them.
 After changing the schema, run `npm run db:generate`, review the SQL in `server/drizzle`, commit it
 and run `npm run db:migrate`.
 
-`npm run db:seed` adds 1000 random expenses from the last two years to the development database.
+`npm run db:seed` adds 1000 random expenses from the last two years to the test user `anica`.
 Pass a number to add a different amount: `npm run db:seed -- 5000`. It never deletes rows.
 
 `db:setup` connects as your OS user on localhost and needs permission to create roles and databases.
@@ -70,5 +87,5 @@ Use the `PGHOST`, `PGUSER` and `PGPASSWORD` variables to connect differently.
 | `npm run db:setup`    | create the role and databases      |
 | `npm run db:generate` | create a migration from the schema |
 | `npm run db:migrate`  | apply pending migrations           |
-| `npm run db:seed`     | add random test expenses           |
+| `npm run db:seed`     | add a test user and expenses       |
 | `npm run db:studio`   | browse the data in Drizzle Studio  |

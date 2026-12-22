@@ -2,35 +2,36 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { buildApp } from '../src/app.ts';
 import { expenses } from '../src/db/schema.ts';
+import { createUser, removeUser } from './user.ts';
 
 const valid = { date: '2026-03-14', description: 'Seeds', amount: '1250.50', currency: 'RSD' };
 
 describe('POST /api/expenses', () => {
   let app: Awaited<ReturnType<typeof buildApp>>;
-  const createdIds: number[] = [];
+  let user: Awaited<ReturnType<typeof createUser>>;
 
   beforeAll(async () => {
     app = await buildApp({ databaseUrl: inject('databaseUrl') });
+    user = await createUser(app, 'expenses-test');
   });
 
   afterAll(async () => {
-    for (const id of createdIds) {
-      await app.db.delete(expenses).where(eq(expenses.id, id));
-    }
+    await removeUser(app, 'expenses-test');
     await app.close();
   });
 
   const post = (payload: Record<string, unknown>) =>
-    app.inject({ method: 'POST', url: '/api/expenses', payload });
+    app.inject({ method: 'POST', url: '/api/expenses', payload, cookies: user.cookies });
 
   it('stores the expense and returns it', async () => {
     const response = await post({ ...valid, description: '  Seeds  ' });
     const body = response.json<{ id: number }>();
-    createdIds.push(body.id);
 
     expect(response.statusCode).toBe(201);
     expect(body).toEqual({ id: body.id, ...valid });
-    expect(await app.db.select().from(expenses).where(eq(expenses.id, body.id))).toEqual([body]);
+    expect(await app.db.select().from(expenses).where(eq(expenses.id, body.id))).toEqual([
+      { ...body, userId: user.id },
+    ]);
   });
 
   it.each([

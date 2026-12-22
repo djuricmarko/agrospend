@@ -9,6 +9,7 @@ const config = loadConfig();
 
 const app = await buildApp({
   databaseUrl: config.DATABASE_URL,
+  secureCookies: config.NODE_ENV === 'production',
   logger: {
     level: config.LOG_LEVEL,
     ...(config.NODE_ENV === 'development' && { transport: { target: 'pino-pretty' } }),

@@ -1,9 +1,8 @@
-import { inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { buildApp } from '../src/app.ts';
 import { expenses } from '../src/db/schema.ts';
+import { createUser, removeUser } from './user.ts';
 
-// Other test files use the same table, so every request here is narrowed to these rows.
 const marker = 'list-test';
 const fixtures = [
   { date: '2001-01-01', description: `${marker} Zob`, amount: '30.00', currency: 'RSD' },
@@ -19,21 +18,26 @@ interface Body {
 
 describe('GET /api/expenses', () => {
   let app: Awaited<ReturnType<typeof buildApp>>;
-  let ids: number[] = [];
+  let user: Awaited<ReturnType<typeof createUser>>;
 
   beforeAll(async () => {
     app = await buildApp({ databaseUrl: inject('databaseUrl') });
-    const created = await app.db.insert(expenses).values(fixtures).returning({ id: expenses.id });
-    ids = created.map(({ id }) => id);
+    user = await createUser(app, 'expenses-list-test');
+    await app.db.insert(expenses).values(fixtures.map((row) => ({ ...row, userId: user.id })));
   });
 
   afterAll(async () => {
-    await app.db.delete(expenses).where(inArray(expenses.id, ids));
+    await removeUser(app, 'expenses-list-test');
     await app.close();
   });
 
   const get = (query: Record<string, string>) =>
-    app.inject({ method: 'GET', url: '/api/expenses', query: { search: marker, ...query } });
+    app.inject({
+      method: 'GET',
+      url: '/api/expenses',
+      query: { search: marker, ...query },
+      cookies: user.cookies,
+    });
 
   /** The descriptions without the marker, and the total. */
   async function list(query: Record<string, string> = {}) {

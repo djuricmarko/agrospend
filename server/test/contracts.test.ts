@@ -1,7 +1,8 @@
-import { eq, inArray } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { buildApp } from '../src/app.ts';
 import { contracts, deliveries } from '../src/db/schema.ts';
+import { createUser, removeUser } from './user.ts';
 
 const terms = {
   quota: 150,
@@ -17,40 +18,38 @@ const delivery = {
   basePrice: '2144.00',
   skinning: '297.00',
 };
-// Years that no real contract uses.
-const years = [1993, 1994];
 
 describe('contracts', () => {
   let app: Awaited<ReturnType<typeof buildApp>>;
-
-  const clear = async () => {
-    await app.db.delete(deliveries).where(inArray(deliveries.contractYear, years));
-    await app.db.delete(contracts).where(inArray(contracts.year, years));
-  };
+  let user: Awaited<ReturnType<typeof createUser>>;
 
   beforeAll(async () => {
     app = await buildApp({ databaseUrl: inject('databaseUrl') });
-    await clear();
-    await app.db.insert(contracts).values({ year: 1993, ...terms });
+    user = await createUser(app, 'contracts-test');
+    await app.db.insert(contracts).values({ userId: user.id, year: 1993, ...terms });
   });
 
   afterAll(async () => {
-    await clear();
+    await removeUser(app, 'contracts-test');
     await app.close();
   });
 
   const send = (method: 'POST' | 'PUT', url: string, payload: Record<string, unknown>) =>
-    app.inject({ method, url: `/api/contracts${url}`, payload });
+    app.inject({ method, url: `/api/contracts${url}`, payload, cookies: user.cookies });
 
-  const remove = (url: string) => app.inject({ method: 'DELETE', url: `/api/contracts${url}` });
+  const remove = (url: string) =>
+    app.inject({ method: 'DELETE', url: `/api/contracts${url}`, cookies: user.cookies });
 
   async function load() {
-    const response = await app.inject({ method: 'GET', url: '/api/contracts' });
+    const response = await app.inject({
+      method: 'GET',
+      url: '/api/contracts',
+      cookies: user.cookies,
+    });
     expect(response.statusCode).toBe(200);
 
-    return response
-      .json<{ contracts: { year: number; deliveries: { date: string }[] }[] }>()
-      .contracts.filter(({ year }) => years.includes(year));
+    return response.json<{ contracts: { year: number; deliveries: { date: string }[] }[] }>()
+      .contracts;
   }
 
   it('creates one contract per year, updates it and lists the newest first', async () => {
@@ -98,7 +97,7 @@ describe('contracts', () => {
     expect((await remove(otherUrl)).statusCode).toBe(404);
 
     const stored = () => app.db.select().from(deliveries).where(eq(deliveries.id, id));
-    expect(await stored()).toEqual([{ id, contractYear: 1993, ...change }]);
+    expect(await stored()).toEqual([{ id, userId: user.id, contractYear: 1993, ...change }]);
     expect((await remove(url)).statusCode).toBe(204);
     expect(await stored()).toEqual([]);
     expect((await remove(url)).statusCode).toBe(404);

@@ -1,9 +1,8 @@
-import { inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { buildApp } from '../src/app.ts';
 import { expenses } from '../src/db/schema.ts';
+import { createUser, removeUser } from './user.ts';
 
-// Other test files use the same table, so these rows have years that nothing else uses.
 const fixtures = [
   { date: '1991-02-10', description: 'Zob', amount: '100.00', currency: 'RSD' },
   { date: '1991-07-01', description: 'Alat', amount: '50.00', currency: 'RSD' },
@@ -25,21 +24,21 @@ interface Body {
 
 describe('statistics', () => {
   let app: Awaited<ReturnType<typeof buildApp>>;
-  let ids: number[] = [];
+  let user: Awaited<ReturnType<typeof createUser>>;
 
   beforeAll(async () => {
     app = await buildApp({ databaseUrl: inject('databaseUrl') });
-    const created = await app.db.insert(expenses).values(fixtures).returning({ id: expenses.id });
-    ids = created.map(({ id }) => id);
+    user = await createUser(app, 'stats-test');
+    await app.db.insert(expenses).values(fixtures.map((row) => ({ ...row, userId: user.id })));
   });
 
   afterAll(async () => {
-    await app.db.delete(expenses).where(inArray(expenses.id, ids));
+    await removeUser(app, 'stats-test');
     await app.close();
   });
 
   const get = (query: Record<string, string>) =>
-    app.inject({ method: 'GET', url: '/api/stats', query });
+    app.inject({ method: 'GET', url: '/api/stats', query, cookies: user.cookies });
 
   async function load(query: Record<string, string> = {}) {
     const response = await get({ year: '1992', currency: 'RSD', today: '2000-06-15', ...query });
@@ -49,12 +48,14 @@ describe('statistics', () => {
   }
 
   it('lists the years that have expenses, newest first', async () => {
-    const response = await app.inject({ method: 'GET', url: '/api/stats/years' });
+    const response = await app.inject({
+      method: 'GET',
+      url: '/api/stats/years',
+      cookies: user.cookies,
+    });
     const { years } = response.json<{ years: number[] }>();
 
-    expect(years).toEqual([...years].sort((a, b) => b - a));
-    expect(years).toEqual(expect.arrayContaining([1992, 1991]));
-    expect(new Set(years).size).toBe(years.length);
+    expect(years).toEqual([1992, 1991]);
   });
 
   it('sums one year in one currency exactly', async () => {

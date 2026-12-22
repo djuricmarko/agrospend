@@ -1,8 +1,13 @@
 // Adds random expenses for development: `npm run db:seed` or `npm run db:seed -- 5000`.
-// It only inserts rows, so running it again adds more.
+// It only inserts rows, so running it again adds more. They belong to the test user below, who is
+// created when missing.
+import { eq } from 'drizzle-orm';
+import { hashPassword } from '../src/auth/password.ts';
 import { createDatabase } from '../src/db/client.ts';
-import { expenses } from '../src/db/schema.ts';
+import { expenses, users } from '../src/db/schema.ts';
 import { loadEnv } from '../src/load-env.ts';
+
+const testUser = { username: 'anica', password: 'cincile123' };
 
 // Description and the usual price range in RSD.
 const items: [string, number, number][] = [
@@ -61,13 +66,14 @@ function pick<T>(list: T[]): T {
   return item;
 }
 
-function randomExpense(): typeof expenses.$inferInsert {
+function randomExpense(userId: number): typeof expenses.$inferInsert {
   const [description, min, max] = pick(items);
   const [currency, rate] = pick(currencies);
   const date = new Date();
   date.setDate(date.getDate() - Math.floor(Math.random() * days));
 
   return {
+    userId,
     date: date.toLocaleDateString('sv-SE'), // YYYY-MM-DD in local time
     description,
     amount: ((min + Math.random() * (max - min)) / rate).toFixed(2),
@@ -94,12 +100,29 @@ const { pool, db } = createDatabase(url);
 try {
   // All or nothing. Batches keep each statement under PostgreSQL's parameter limit.
   await db.transaction(async (tx) => {
+    await tx
+      .insert(users)
+      .values({
+        username: testUser.username,
+        passwordHash: await hashPassword(testUser.password),
+      })
+      .onConflictDoNothing();
+
+    const [user] = await tx
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.username, testUser.username));
+
+    if (!user) {
+      throw new Error('the test user is missing');
+    }
+
     for (let left = count; left > 0; left -= 1000) {
-      const batch = Array.from({ length: Math.min(left, 1000) }, randomExpense);
+      const batch = Array.from({ length: Math.min(left, 1000) }, () => randomExpense(user.id));
       await tx.insert(expenses).values(batch);
     }
   });
-  console.log(`Added ${String(count)} expenses`);
+  console.log(`Added ${String(count)} expenses for ${testUser.username}`);
 } finally {
   await pool.end();
 }

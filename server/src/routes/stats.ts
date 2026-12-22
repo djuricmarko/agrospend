@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { and, asc, desc, eq, gte, lte, sql } from 'drizzle-orm';
 import { Type } from 'typebox';
+import { userIdOf } from '../auth/plugin.ts';
 import { expenses } from '../db/schema.ts';
 import { expense, newExpense } from './expenses.ts';
 
@@ -33,8 +34,12 @@ export const statsRoutes: FastifyPluginAsyncTypebox = async (app) => {
   app.get(
     '/stats/years',
     { schema: { response: { 200: Type.Object({ years: Type.Array(Type.Integer()) }) } } },
-    async () => {
-      const rows = await app.db.selectDistinct({ year }).from(expenses).orderBy(desc(year));
+    async (request) => {
+      const rows = await app.db
+        .selectDistinct({ year })
+        .from(expenses)
+        .where(eq(expenses.userId, userIdOf(request)))
+        .orderBy(desc(year));
 
       return { years: rows.map((row) => row.year) };
     },
@@ -46,8 +51,11 @@ export const statsRoutes: FastifyPluginAsyncTypebox = async (app) => {
     async (request) => {
       const { year: selected, currency, today } = request.query;
 
+      const userId = userIdOf(request);
+
       const between = (from: number, to: number) =>
         and(
+          eq(expenses.userId, userId),
           eq(expenses.currency, currency),
           gte(expenses.date, `${String(from)}-01-01`),
           lte(expenses.date, `${String(to)}-12-31`),

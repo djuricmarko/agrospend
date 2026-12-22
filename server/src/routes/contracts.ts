@@ -1,7 +1,9 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { and, asc, desc, eq } from 'drizzle-orm';
 import { Type, type Static } from 'typebox';
+import { userIdOf } from '../auth/plugin.ts';
 import { contracts, deliveries } from '../db/schema.ts';
+import { httpError } from '../http-error.ts';
 import { newExpense } from './expenses.ts';
 
 const year = Type.Integer({ minimum: 1000, maximum: 9999 });
@@ -58,9 +60,6 @@ const deliveryParams = Type.Object({
   id: Type.Integer({ minimum: 1, maximum: 2_147_483_647 }),
 });
 
-const httpError = (statusCode: number, message: string) =>
-  Object.assign(new Error(message), { statusCode });
-
 /** The rules that a schema cannot express. */
 function checkDelivery(contractYear: number, body: Static<typeof newDelivery>) {
   if (Number(body.date.slice(0, 4)) !== contractYear) {
@@ -72,16 +71,32 @@ function checkDelivery(contractYear: number, body: Static<typeof newDelivery>) {
   }
 }
 
+const contractOf = (userId: number, year: number) =>
+  and(eq(contracts.userId, userId), eq(contracts.year, year));
+
 /** Matches a delivery only within its own contract. */
-const deliveryOf = ({ year: contractYear, id }: Static<typeof deliveryParams>) =>
-  and(eq(deliveries.id, id), eq(deliveries.contractYear, contractYear));
+const deliveryOf = (userId: number, { year: contractYear, id }: Static<typeof deliveryParams>) =>
+  and(
+    eq(deliveries.id, id),
+    eq(deliveries.userId, userId),
+    eq(deliveries.contractYear, contractYear),
+  );
 
 export const contractRoutes: FastifyPluginAsyncTypebox = async (app) => {
   // There is one contract per year with a handful of deliveries, so they are all sent at once.
-  app.get('/contracts', { schema: { response: { 200: contractList } } }, async () => {
+  app.get('/contracts', { schema: { response: { 200: contractList } } }, async (request) => {
+    const userId = userIdOf(request);
     const [contractRows, deliveryRows] = await Promise.all([
-      app.db.select().from(contracts).orderBy(desc(contracts.year)),
-      app.db.select().from(deliveries).orderBy(asc(deliveries.date), asc(deliveries.id)),
+      app.db
+        .select()
+        .from(contracts)
+        .where(eq(contracts.userId, userId))
+        .orderBy(desc(contracts.year)),
+      app.db
+        .select()
+        .from(deliveries)
+        .where(eq(deliveries.userId, userId))
+        .orderBy(asc(deliveries.date), asc(deliveries.id)),
     ]);
 
     return {
@@ -103,7 +118,7 @@ export const contractRoutes: FastifyPluginAsyncTypebox = async (app) => {
     async (request, reply) => {
       const [created] = await app.db
         .insert(contracts)
-        .values(request.body)
+        .values({ ...request.body, userId: userIdOf(request) })
         .onConflictDoNothing()
         .returning();
 
@@ -128,7 +143,7 @@ export const contractRoutes: FastifyPluginAsyncTypebox = async (app) => {
       const [updated] = await app.db
         .update(contracts)
         .set(request.body)
-        .where(eq(contracts.year, request.params.year))
+        .where(contractOf(userIdOf(request), request.params.year))
         .returning();
 
       if (!updated) {
@@ -143,17 +158,18 @@ export const contractRoutes: FastifyPluginAsyncTypebox = async (app) => {
     '/contracts/:year/deliveries',
     { schema: { params: yearParams, body: newDelivery, response: { 201: delivery } } },
     async (request, reply) => {
+      const userId = userIdOf(request);
       const contractYear = request.params.year;
 
       checkDelivery(contractYear, request.body);
 
-      if (!(await app.db.$count(contracts, eq(contracts.year, contractYear)))) {
+      if (!(await app.db.$count(contracts, contractOf(userId, contractYear)))) {
         throw httpError(404, `There is no contract for ${String(contractYear)}`);
       }
 
       const [created] = await app.db
         .insert(deliveries)
-        .values({ ...request.body, contractYear })
+        .values({ ...request.body, userId, contractYear })
         .returning();
 
       if (!created) {
@@ -173,7 +189,7 @@ export const contractRoutes: FastifyPluginAsyncTypebox = async (app) => {
       const [updated] = await app.db
         .update(deliveries)
         .set(request.body)
-        .where(deliveryOf(request.params))
+        .where(deliveryOf(userIdOf(request), request.params))
         .returning();
 
       if (!updated) {
@@ -190,7 +206,7 @@ export const contractRoutes: FastifyPluginAsyncTypebox = async (app) => {
     async (request, reply) => {
       const [deleted] = await app.db
         .delete(deliveries)
-        .where(deliveryOf(request.params))
+        .where(deliveryOf(userIdOf(request), request.params))
         .returning({ id: deliveries.id });
 
       if (!deleted) {

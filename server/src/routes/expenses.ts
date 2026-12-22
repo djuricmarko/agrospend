@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { and, asc, desc, eq, gte, ilike, lte, sql } from 'drizzle-orm';
 import { Type } from 'typebox';
+import { userIdOf } from '../auth/plugin.ts';
 import { expenses } from '../db/schema.ts';
 
 export const newExpense = Type.Object(
@@ -64,6 +65,7 @@ export const expenseRoutes: FastifyPluginAsyncTypebox = async (app) => {
 
       // `and` skips the undefined conditions.
       const where = and(
+        eq(expenses.userId, userIdOf(request)),
         // Backslash escapes the LIKE wildcards, so they match themselves.
         search ? ilike(expenses.description, `%${search.replace(/[\\%_]/g, '\\$&')}%`) : undefined,
         currency ? eq(expenses.currency, currency) : undefined,
@@ -101,7 +103,11 @@ export const expenseRoutes: FastifyPluginAsyncTypebox = async (app) => {
     async (request, reply) => {
       const [created] = await app.db
         .insert(expenses)
-        .values({ ...request.body, description: request.body.description.trim() })
+        .values({
+          ...request.body,
+          description: request.body.description.trim(),
+          userId: userIdOf(request),
+        })
         .returning();
 
       if (!created) {

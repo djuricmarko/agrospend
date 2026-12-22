@@ -31,7 +31,6 @@ export function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
   });
 }
 
-/** For requests that are sent and answered without content. */
 export async function apiSend(method: 'POST' | 'DELETE', path: string): Promise<void> {
   await fetchOk(path, { method, headers: { accept: 'application/json' } });
 }

@@ -13,7 +13,6 @@ export interface ExpenseValues {
 
 export type ExpenseErrors = Partial<Record<keyof ExpenseValues, string>>;
 
-/** Today in the user's time zone, as the `YYYY-MM-DD` a date input expects. */
 export function today() {
   const now = new Date();
   const month = String(now.getMonth() + 1).padStart(2, '0');
@@ -26,7 +25,6 @@ export function emptyExpense(): ExpenseValues {
   return { date: today(), description: '', amount: '', currency: 'RSD' };
 }
 
-/** Trims the input and accepts a comma as the decimal separator. */
 export function normalizeExpense(values: ExpenseValues): ExpenseValues {
   return {
     ...values,
@@ -35,7 +33,6 @@ export function normalizeExpense(values: ExpenseValues): ExpenseValues {
   };
 }
 
-/** The rules match the server's, which validates the request again. */
 export function validateExpense(values: ExpenseValues, t: Messages): ExpenseErrors {
   const { date, description, amount } = normalizeExpense(values);
   const errors: ExpenseErrors = {};

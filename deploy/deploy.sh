@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Builds the project here and installs it on a server prepared with server-setup.sh:
-#   deploy/deploy.sh root@203.0.113.10
 set -euo pipefail
 
 host=${1:?usage: deploy.sh <user@host>}
@@ -8,8 +6,6 @@ cd "$(dirname "$0")/.."
 
 npm run build
 
-# Fails before anything changes if the server is not set up. Also keeps the data from before
-# the migrations, which run when the service starts.
 ssh "$host" systemctl start agrospend-backup.service
 
 rsync -rltz --delete --delete-after --relative --chmod=D755,F644 \

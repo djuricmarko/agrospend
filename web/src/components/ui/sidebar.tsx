@@ -24,7 +24,6 @@ const COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
 const KEYBOARD_SHORTCUT = 'b';
 
 interface SidebarContextValue {
-  /** Whether the desktop sidebar is expanded; it collapses to icons. */
   open: boolean;
   openMobile: boolean;
   setOpenMobile: (open: boolean) => void;
@@ -121,7 +120,6 @@ function Sidebar({ children }: Pick<ComponentProps<'div'>, 'children'>) {
       data-state={open ? 'expanded' : 'collapsed'}
       className={styles.sidebar}
     >
-      {/* Reserves the space that the fixed container covers. */}
       <div data-slot="sidebar-gap" className={styles.gap} />
       <div data-slot="sidebar-container" className={styles.container}>
         <div data-slot="sidebar-inner" className={styles.inner}>
@@ -203,7 +201,6 @@ function SidebarMenuButton({
   ...props
 }: useRender.ComponentProps<'button'> & {
   isActive?: boolean;
-  /** Shown next to the icon while the sidebar is collapsed. */
   tooltip?: string;
 } & VariantProps<typeof sidebarMenuButtonVariants>) {
   const { isMobile, open } = useSidebar();

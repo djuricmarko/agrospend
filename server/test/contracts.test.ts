@@ -87,10 +87,8 @@ describe('contracts', () => {
     expect(updated.statusCode).toBe(200);
     expect(updated.json()).toEqual({ id, ...change });
 
-    // The same rules as for a new delivery.
     expect((await send('PUT', url, { ...change, date: '1994-05-16' })).statusCode).toBe(400);
     expect((await send('PUT', url, { ...change, outOfClass: 24 })).statusCode).toBe(400);
-    // Another contract cannot reach it.
     const otherUrl = `/1994/deliveries/${String(id)}`;
     const moved = await send('PUT', otherUrl, { ...change, date: '1994-05-16' });
     expect(moved.statusCode).toBe(404);

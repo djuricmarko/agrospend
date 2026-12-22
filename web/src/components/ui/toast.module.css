@@ -52,7 +52,6 @@
     box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
   }
 
-  /* Keeps the stack expanded while the pointer is in the gap between two toasts. */
   .toast::after {
     content: '';
     position: absolute;

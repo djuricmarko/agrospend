@@ -14,13 +14,11 @@ export interface User {
 
 declare module 'fastify' {
   interface FastifyInstance {
-    /** The user of the request's session, or null. */
     findUser: (request: FastifyRequest) => Promise<User | null>;
     startSession: (reply: FastifyReply, userId: number) => Promise<void>;
     endSession: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
   }
   interface FastifyRequest {
-    /** Set on the routes that require a user. Read it with `userIdOf`. */
     user: User | null;
   }
 }
@@ -28,10 +26,8 @@ declare module 'fastify' {
 const cookieName = 'session';
 const sessionSeconds = 60 * 60 * 24 * 30;
 
-// Only the hash is stored, so a leaked database does not contain usable sessions.
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
-/** The signed-in user's id. Throws instead of letting a query run without an owner. */
 export function userIdOf(request: Pick<FastifyRequest, 'user'>) {
   if (!request.user) {
     throw httpError(401, 'Log in first');
@@ -46,7 +42,6 @@ export const authPlugin = fp<{ secureCookies: boolean }>(async (app, { secureCoo
   const cookieOptions = {
     path: '/api',
     httpOnly: true,
-    // Browsers leave the cookie out of requests that other sites make to change data.
     sameSite: 'lax',
     secure: secureCookies,
   } as const;

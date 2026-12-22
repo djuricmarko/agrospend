@@ -22,7 +22,6 @@ export function ExpenseForm() {
   const [submitted, setSubmitted] = useState(false);
   const { mutate, isPending } = useCreateExpense();
 
-  // Errors appear on the first submit and then follow the input.
   const errors = submitted ? validateExpense(values, t) : {};
 
   const bind = (name: keyof ExpenseValues) => ({
@@ -48,7 +47,6 @@ export function ExpenseForm() {
 
     mutate(normalizeExpense(values), {
       onSuccess: () => {
-        // Date and currency stay, which helps when entering several expenses.
         setValues((current) => ({ ...current, description: '', amount: '' }));
         setSubmitted(false);
       },

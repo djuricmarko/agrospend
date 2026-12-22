@@ -1,6 +1,3 @@
-// Creates the roles and databases named in DATABASE_URL and DATABASE_URL_TEST.
-// Connects as an administrator using the standard PG* variables (PGHOST, PGUSER, ...),
-// by default as the current OS user on localhost. Existing roles and databases are kept.
 import pg from 'pg';
 import { loadEnv } from '../src/load-env.ts';
 

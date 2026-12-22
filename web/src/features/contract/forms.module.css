@@ -24,7 +24,6 @@
   line-height: calc(1.25 / 0.875);
 }
 
-/* The form and the calculation side by side when there is room for both. */
 .columns {
   display: flex;
   flex-wrap: wrap;

@@ -19,7 +19,6 @@ function respondWith(rows: unknown[], total: number) {
   fetchMock.mockImplementation(() => Promise.resolve(Response.json({ rows, total })));
 }
 
-/** The query parameters of the latest request. */
 function lastQuery() {
   const url = fetchMock.mock.lastCall?.[0];
 

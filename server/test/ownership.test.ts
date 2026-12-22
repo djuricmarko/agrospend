@@ -70,7 +70,6 @@ describe('data of different users', () => {
   it('does not let a request choose the owner', async () => {
     const response = await send(other, 'POST', '/expenses', { ...expense, userId: owner.id });
 
-    // Fastify removes properties that the schema does not know.
     expect(response.statusCode).toBe(201);
     expect((await send(owner, 'GET', '/expenses')).json()).toMatchObject({ total: 1 });
     expect((await send(other, 'GET', '/expenses')).json()).toMatchObject({ total: 1 });
@@ -82,13 +81,11 @@ describe('data of different users', () => {
     const { id } = created.json<{ id: number }>();
     const url = `/contracts/1990/deliveries/${String(id)}`;
 
-    // Without a contract of their own.
     expect((await send(other, 'GET', '/contracts')).json()).toEqual({ contracts: [] });
     expect((await send(other, 'PUT', '/contracts/1990', terms)).statusCode).toBe(404);
     const added = await send(other, 'POST', '/contracts/1990/deliveries', delivery);
     expect(added.statusCode).toBe(404);
 
-    // With one for the same year.
     const own = await send(other, 'POST', '/contracts', { year: 1990, ...terms, quota: 20 });
     expect(own.statusCode).toBe(201);
     expect((await send(other, 'PUT', '/contracts/1990', { ...terms, quota: 30 })).statusCode).toBe(

@@ -2,7 +2,6 @@ import type { Messages } from './en.ts';
 
 const pluralRules = new Intl.PluralRules('sr-Latn');
 
-/** Picks the form for the count: 1 or 21 `one`, 2 to 4 or 22 `few`, 5 to 20 `many`. */
 function plural(count: number, one: string, few: string, many: string) {
   const rule = pluralRules.select(count);
 
@@ -11,7 +10,6 @@ function plural(count: number, one: string, few: string, many: string) {
 
 const pelts = (count: number) => plural(count, 'krzno', 'krzna', 'krzana');
 
-/** The Serbian texts, in the Latin script. */
 export const sr: Messages = {
   language: 'Jezik',
   common: {

@@ -11,14 +11,11 @@ export interface ExpensePage {
   total: number;
 }
 
-/** One page of expenses. `search` is the query string of `GET /api/expenses`. */
 export function useExpenses(search: string) {
   return useQuery({
     queryKey: ['expenses', search],
     queryFn: ({ signal }) => apiGet<ExpensePage>(`/expenses?${search}`, signal),
-    // Keep showing the current rows while the next ones load.
     placeholderData: keepPreviousData,
-    // Fail when offline instead of silently waiting for the connection.
     networkMode: 'always',
   });
 }

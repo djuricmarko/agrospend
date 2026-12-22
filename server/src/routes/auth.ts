@@ -15,7 +15,6 @@ const newUser = Type.Object(
   { additionalProperties: false },
 );
 
-// Only limits what is processed. Anything else that is wrong is just a failed login.
 const credentials = Type.Object(
   {
     username: Type.String({ maxLength: 200, pattern: '^[^\\u0000]*$' }),
@@ -41,7 +40,6 @@ export const authRoutes: FastifyPluginAsyncTypebox = async (app) => {
       const [created] = await app.db
         .insert(users)
         .values({
-          // Usernames are stored in lowercase, so "Ana" and "ana" are the same user.
           username: request.body.username.toLowerCase(),
           passwordHash: await hashPassword(request.body.password),
           language: request.body.language,

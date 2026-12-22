@@ -3,10 +3,6 @@ import { useSaveLanguage, useUser } from '../features/auth/useAuth.ts';
 import { I18nContext, SetLanguageContext, i18n } from './i18n.ts';
 import { deviceLanguage, locales, rememberOnDevice, type Language } from './languages.ts';
 
-/**
- * Provides the language that the signed-in user has chosen. Without a user it is the one last used
- * in this browser, so the login page does not change the language after logging out.
- */
 export function I18nProvider({ children }: { children: ReactNode }) {
   const { data: user } = useUser();
   const { mutate: saveLanguage } = useSaveLanguage();

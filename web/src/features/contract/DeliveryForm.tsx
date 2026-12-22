@@ -16,10 +16,6 @@ import { contractTotals, deliveryAmounts, skinningCents } from './contractTotals
 import styles from './forms.module.css';
 import { useSaveDelivery, type Contract, type Delivery } from './useContracts.ts';
 
-/**
- * What the entered delivery is worth. Fields that are still invalid count as zero. `contract` has
- * only the other deliveries.
- */
 function Calculation({ contract, values }: { contract: Contract; values: DeliveryValues }) {
   const { t, format } = useI18n();
   const errors = validateDelivery(values, contract.year, t);
@@ -67,20 +63,17 @@ function Calculation({ contract, values }: { contract: Contract; values: Deliver
   );
 }
 
-/** The calculated price of skinning. Numbers that are not entered yet count as zero. */
 const usualSkinningOf = (
   contract: Contract,
   { pelts, outOfClass }: Pick<Delivery, 'pelts' | 'outOfClass'>,
 ) => (skinningCents(contract, pelts || 0, outOfClass || 0) / 100).toFixed(2);
 
-/** Edits the given delivery, or adds a new one. */
 export function DeliveryForm({ contract, delivery }: { contract: Contract; delivery?: Delivery }) {
   const { t, format } = useI18n();
   const navigate = useNavigate();
   const [entered, setEntered] = useState(() =>
     delivery ? deliveryValues(delivery, format) : newDeliveryValues(contract.year),
   );
-  // Skinning follows the number of pelts until it is typed in.
   const [skinningEdited, setSkinningEdited] = useState(
     () => delivery !== undefined && delivery.skinning !== usualSkinningOf(contract, delivery),
   );
@@ -90,7 +83,6 @@ export function DeliveryForm({ contract, delivery }: { contract: Contract; deliv
   const usualSkinning = format.input(usualSkinningOf(contract, toDelivery(entered)));
   const values = skinningEdited ? entered : { ...entered, skinning: usualSkinning };
 
-  // Errors appear on the first submit and then follow the input.
   const errors = submitted ? validateDelivery(values, contract.year, t) : {};
 
   const bind = (name: keyof DeliveryValues) => ({

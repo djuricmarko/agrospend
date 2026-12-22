@@ -1,5 +1,3 @@
-/* Looks like a sidebar button. The select also covers the icon, so when the sidebar collapses to its
-   icons, the icon still opens the list. */
 .root {
   position: relative;
   height: 2rem;
@@ -19,7 +17,6 @@
   left: 0.5rem;
 }
 
-/* On the right, but never over the icon: a collapsed sidebar cuts it off instead. */
 .chevron {
   left: max(2rem, calc(100% - 1.5rem));
 }

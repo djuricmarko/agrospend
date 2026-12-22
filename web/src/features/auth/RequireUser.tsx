@@ -6,7 +6,6 @@ import { useI18n } from '../../i18n/i18n.ts';
 import styles from './auth.module.css';
 import { useUser } from './useAuth.ts';
 
-/** Shows the nested routes to a signed-in user and the login page to everyone else. */
 export function RequireUser() {
   const { t } = useI18n();
   const location = useLocation();

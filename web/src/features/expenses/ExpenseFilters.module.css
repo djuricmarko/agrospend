@@ -10,13 +10,11 @@
   min-width: 0;
 }
 
-/* Lines the button up with the controls, below the height of a label. */
 .reset {
   justify-self: start;
   margin-top: 1.75rem;
 }
 
-/* One column is too narrow for the search field to span two. */
 @media (width < 30rem) {
   .search {
     grid-column: auto;

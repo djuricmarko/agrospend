@@ -16,7 +16,6 @@ import { useI18n } from '../../i18n/i18n.ts';
 import styles from './ContractPage.module.css';
 import { useDeleteDelivery, type Delivery } from './useContracts.ts';
 
-/** The buttons that edit and delete one delivery. Deleting asks for confirmation. */
 export function DeliveryActions({
   year,
   delivery,

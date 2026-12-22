@@ -2,7 +2,6 @@ import { useI18n } from '../../i18n/i18n.ts';
 import type { Stats } from './useStats.ts';
 import styles from './TopDescriptions.module.css';
 
-/** Horizontal bars in plain HTML, so long descriptions can wrap and every value is readable. */
 export function TopDescriptions({ rows }: { rows: Stats['topDescriptions'] }) {
   const { t, format } = useI18n();
   const highest = Number(rows[0]?.total ?? 0);

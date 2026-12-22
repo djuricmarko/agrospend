@@ -22,7 +22,6 @@ function type(label: string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
 
-/** The requests that saved an expense, leaving out the ones for the list. */
 function saveRequests() {
   return fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST');
 }
@@ -125,7 +124,6 @@ describe('NewExpensePage', () => {
     type('Amount', '10');
     submit();
 
-    // A high priority toast is also repeated in a live region for screen readers.
     expect((await screen.findAllByText('Could not save the expense')).length).toBeGreaterThan(0);
     expect(screen.getByLabelText('Description')).toHaveValue('Seeds');
     expect(screen.getByLabelText('Amount')).toHaveValue('10');

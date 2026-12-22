@@ -32,7 +32,6 @@ export function StatTiles({
   const current = Number(stats.comparison.current);
   const previous = Number(stats.comparison.previous);
   const compare = isCurrentYear ? t.dashboard.changeFromSamePeriod : t.dashboard.changeFromYear;
-  // An unfinished year is averaged over the months that have started.
   const months = isCurrentYear ? Number(today.slice(5, 7)) : 12;
   const totals = stats.months.map((month) => Number(month.total));
   const highest = Math.max(...totals);

@@ -4,6 +4,5 @@ import { afterEach } from 'vitest';
 
 afterEach(() => {
   cleanup();
-  // The language is remembered there.
   localStorage.clear();
 });

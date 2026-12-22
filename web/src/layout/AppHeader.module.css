@@ -22,7 +22,6 @@
   margin-left: auto;
 }
 
-/* Small screens only have room for the current page. */
 @media (width < 48rem) {
   .parent {
     display: none;

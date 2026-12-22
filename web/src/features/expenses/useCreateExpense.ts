@@ -11,7 +11,6 @@ export function useCreateExpense() {
 
   return useMutation({
     mutationFn: (values: ExpenseValues) => apiPost<Expense>('/expenses', values),
-    // Fail right away when offline instead of silently waiting for the connection.
     networkMode: 'always',
     // Declared here, not in `mutate`, so the toast shows even after leaving the page.
     onSuccess: (expense) => {

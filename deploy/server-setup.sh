@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Prepares a fresh Ubuntu 24.04 server. Run it on the server as root, from a copy of this directory:
-#   bash server-setup.sh agrospend.example.com
-# Running it again is safe: it updates the configuration and keeps the data.
 set -euo pipefail
 
 domain=${1:?usage: server-setup.sh <domain>}
@@ -22,7 +19,6 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y ca-certificates curl gnupg postgresql rsync ufw unattended-upgrades
 
-# Ubuntu's own Node.js and Caddy packages are too old.
 curl -fsSL https://deb.nodesource.com/gpgkey/nodesource.gpg.key |
   gpg --dearmor --yes -o /usr/share/keyrings/nodesource.gpg
 curl -fsSL https://dl.cloudsmith.io/public/caddy/stable/gpg.key |
@@ -35,14 +31,11 @@ echo 'deb [signed-by=/usr/share/keyrings/caddy.gpg] https://dl.cloudsmith.io/pub
 apt-get update
 apt-get install -y nodejs caddy
 
-# PostgreSQL and the app's port listen only on localhost. The firewall is a second barrier.
 ufw allow OpenSSH
 ufw allow 80/tcp
 ufw allow 443
 ufw --force enable
 
-# The app connects through the local socket, where PostgreSQL checks the system user.
-# That is why there is no database password.
 if ! id agrospend &>/dev/null; then
   useradd --system --user-group --no-create-home --shell /usr/sbin/nologin agrospend
 fi
@@ -62,7 +55,6 @@ systemctl daemon-reload
 systemctl enable agrospend.service
 systemctl enable --now agrospend-backup.timer
 
-# Other projects on this server add their own file to /etc/caddy/sites.
 sed "s/__DOMAIN__/$domain/" agrospend.caddy >/etc/caddy/sites/agrospend.caddy
 if ! grep -qxF 'import sites/*.caddy' /etc/caddy/Caddyfile; then
   cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.orig

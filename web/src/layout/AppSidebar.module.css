@@ -18,7 +18,6 @@
   gap: 0.25rem;
 }
 
-/* As tall and padded as a menu button, so its icon stays in line when the sidebar collapses. */
 .user {
   display: flex;
   align-items: center;

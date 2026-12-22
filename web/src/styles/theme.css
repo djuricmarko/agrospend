@@ -1,5 +1,3 @@
-/* Default shadcn theme (style: base-nova, base color: neutral). */
-
 :root {
   color-scheme: light;
 
@@ -37,7 +35,6 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  /* Year comparison charts: the selected year, and the year before it in gray. */
   --chart-current: #257de0;
   --chart-previous: #a3a3a3;
   --radius: 0.625rem;

@@ -14,7 +14,6 @@ import { DeliveryActions } from './DeliveryActions.tsx';
 import type { ContractTotals } from './contractTotals.ts';
 import type { Contract } from './useContracts.ts';
 
-/** The columns after the date, the same for the deliveries and for the totals. */
 function NumberCells({
   row,
   fulfilled,

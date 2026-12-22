@@ -17,7 +17,6 @@ function AuthPage({ title, children }: { title: string; children: ReactNode }) {
   }
 
   if (user) {
-    // Back to the page that required a user.
     return <Navigate to={state?.from ?? '/'} replace />;
   }
 
@@ -40,7 +39,6 @@ function AuthPage({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** A link between the two pages that keeps the page to return to. */
 function SwitchLink({ to, children }: { to: string; children: ReactNode }) {
   const state = useLocation().state as unknown;
 

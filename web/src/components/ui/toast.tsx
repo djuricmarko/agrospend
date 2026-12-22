@@ -4,7 +4,6 @@ import { useI18n } from '../../i18n/i18n.ts';
 import { Button } from './button.tsx';
 import styles from './toast.module.css';
 
-/** Shows toasts from anywhere: `toast.add({ type: 'success', title: 'Saved' })`. */
 const toast = ToastPrimitive.createToastManager();
 
 function ToastList() {
@@ -34,7 +33,6 @@ function ToastList() {
   ));
 }
 
-/** Renders the toasts added through `toast`. Mount it once. */
 function Toaster() {
   const { t } = useI18n();
 

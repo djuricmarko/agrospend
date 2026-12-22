@@ -3,21 +3,17 @@ import type { Format } from '../../i18n/format.ts';
 import { today } from '../expenses/expenseForm.ts';
 import type { Contract, ContractTerms, NewDelivery } from './useContracts.ts';
 
-// The rules match the server's, which validates the requests again.
-
 type Errors<Values> = Partial<Record<keyof Values, string>>;
 
 export type ContractValues = Record<keyof ContractTerms, string>;
 export type DeliveryValues = Record<keyof NewDelivery, string>;
 
-/** Trims the input and accepts a comma as the decimal separator. */
 const normalize = (value: string) => value.trim().replace(',', '.');
 
 const isCount = (value: string) => /^\d{1,7}$/.test(value) && Number(value) <= 1_000_000;
 const isPrice = (value: string) => /^\d{1,8}(\.\d{1,2})?$/.test(value);
 const isPercentage = (value: string) => /^\d{1,3}(\.\d{1,2})?$/.test(value) && Number(value) <= 100;
 
-/** The terms rarely change, so a new contract starts with those of the previous one. */
 export function newContractValues(
   previous: Contract | undefined,
   year: number,
@@ -40,7 +36,6 @@ export function contractValues(contract: Contract, format: Format): ContractValu
   };
 }
 
-/** `otherYears` already have a contract. */
 export function validateContract(values: ContractValues, otherYears: number[], t: Messages) {
   const errors: Errors<ContractValues> = {};
   const year = values.year.trim();
@@ -146,7 +141,6 @@ export function toDelivery(values: DeliveryValues): NewDelivery {
   };
 }
 
-/** Moves the focus to the first invalid field. Returns false when there is none. */
 export function focusInvalid(form: HTMLFormElement, errors: Record<string, string | undefined>) {
   const [invalid] = Object.keys(errors);
 

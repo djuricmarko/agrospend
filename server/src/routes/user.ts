@@ -7,7 +7,6 @@ import { httpError } from '../http-error.ts';
 
 export const language = Type.Enum([...languages]);
 
-/** What the client knows about the signed-in user. */
 export const user = Type.Object({ username: Type.String(), language });
 
 const settings = Type.Object({ language }, { additionalProperties: false });

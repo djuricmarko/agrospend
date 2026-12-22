@@ -17,7 +17,6 @@ const delivery = (
   skinning: string,
 ) => ({ id, date, pelts, outOfClass, basePrice, skinning });
 
-// The real figures of 2023.
 const contract: Contract = {
   year: 2023,
   quota: 150,
@@ -122,7 +121,6 @@ describe('contract pages', () => {
     const rows = within(await screen.findByRole('table')).getAllByRole('row');
 
     expect(screen.getByRole('columnheader', { name: '8% contract (expected)' })).toBeVisible();
-    // 2144.00 + 85.76 + 297.00
     expect(cells(rows[1]).at(-3)).toBe('2,526.76');
     expect(screen.getByText('30 to go')).toBeInTheDocument();
     expect(screen.getByText('157.40 USD')).toBeInTheDocument();
@@ -184,11 +182,9 @@ describe('contract pages', () => {
 
     expect(screen.getByRole('heading', { name: 'Edit delivery' })).toBeInTheDocument();
     expect(screen.getByLabelText('Date')).toHaveValue('2023-03-28');
-    // The saved amount differs from the calculated one, so it stays.
     expect(screen.getByLabelText('Skinning (USD)')).toHaveValue('131.50');
     expect(screen.getByText('The contract is fulfilled with this delivery.')).toBeInTheDocument();
 
-    // The old number of pelts must not count next to the new one.
     type('Pelts', '29');
     expect(screen.getByText(/With this delivery, 1 of 150 pelts remain/)).toBeInTheDocument();
     click('Use calculated skinning (126.00)');

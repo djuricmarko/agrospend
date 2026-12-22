@@ -142,7 +142,6 @@
     height: 2rem;
   }
 
-  /* The margin makes up for the lost height, so the items below don't move. */
   .sidebar[data-state='collapsed'] .menuButtonLg {
     margin-block: 0.5rem;
     padding: 0;

@@ -1,4 +1,3 @@
-// After changing this file run `npm run db:generate` and `npm run db:migrate`.
 import { sql } from 'drizzle-orm';
 import {
   char,
@@ -14,14 +13,12 @@ import {
   timestamp,
 } from 'drizzle-orm/pg-core';
 
-/** The languages of the user interface. Serbian is in the Latin script. */
 export const languages = ['en', 'sr'] as const;
 
 export const users = pgTable(
   'users',
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    // In lowercase, so names that differ only in letter case cannot be two users.
     username: text().notNull().unique(),
     passwordHash: text().notNull(),
     language: text({ enum: languages }).notNull().default('en'),
@@ -35,7 +32,6 @@ export const users = pgTable(
 export const sessions = pgTable(
   'sessions',
   {
-    // SHA-256 of the token in the user's cookie.
     tokenHash: text().primaryKey(),
     userId: integer()
       .notNull()
@@ -45,7 +41,6 @@ export const sessions = pgTable(
   (table) => [index('sessions_user_id_index').on(table.userId)],
 );
 
-/** The user that a row belongs to. */
 const owner = () =>
   integer()
     .notNull()
@@ -58,9 +53,7 @@ export const expenses = pgTable(
     userId: owner(),
     date: date().notNull(),
     description: text().notNull(),
-    // Exact decimal, not floating point. Drizzle reads and writes it as a string.
     amount: numeric({ precision: 12, scale: 2 }).notNull(),
-    // ISO 4217 code, e.g. RSD or EUR.
     currency: char({ length: 3 }).notNull(),
   },
   (table) => [
@@ -69,18 +62,14 @@ export const expenses = pgTable(
   ],
 );
 
-// One contract per user and year. The terms are stored with it, so new terms do not change old contracts.
 export const contracts = pgTable(
   'contracts',
   {
     userId: owner(),
     year: integer().notNull(),
-    // The number of pelts to deliver.
     quota: integer().notNull(),
-    // Percentages of the base price. The contract bonus is earned when the quota is delivered.
     contractBonus: numeric({ precision: 5, scale: 2 }).notNull(),
     quantityBonus: numeric({ precision: 5, scale: 2 }).notNull(),
-    // Per pelt, not paid for pelts that are out of class.
     skinningPrice: numeric({ precision: 10, scale: 2 }).notNull(),
     currency: char({ length: 3 }).notNull(),
   },
@@ -99,15 +88,12 @@ export const deliveries = pgTable(
   'deliveries',
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    // Together with the year this is the contract, so a delivery has the same owner.
     userId: integer().notNull(),
     contractYear: integer().notNull(),
     date: date().notNull(),
-    // All delivered pelts, including those out of class.
     pelts: integer().notNull(),
     outOfClass: integer().notNull(),
     basePrice: numeric({ precision: 10, scale: 2 }).notNull(),
-    // Entered, not derived: the paid amount can differ from the contract's price.
     skinning: numeric({ precision: 10, scale: 2 }).notNull(),
   },
   (table) => [

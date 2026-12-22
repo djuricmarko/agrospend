@@ -1,6 +1,5 @@
 const pelts = (count: number) => `${String(count)} ${count === 1 ? 'pelt' : 'pelts'}`;
 
-/** The English texts. The other languages must have the same keys. */
 export const en = {
   language: 'Language',
   common: {

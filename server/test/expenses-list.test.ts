@@ -39,7 +39,6 @@ describe('GET /api/expenses', () => {
       cookies: user.cookies,
     });
 
-  /** The descriptions without the marker, and the total. */
   async function list(query: Record<string, string> = {}) {
     const response = await get(query);
     expect(response.statusCode).toBe(200);

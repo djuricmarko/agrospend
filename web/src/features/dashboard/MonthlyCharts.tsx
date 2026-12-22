@@ -83,7 +83,6 @@ function axes(format: Format) {
   );
 }
 
-/** Spending per month, next to the same month of the previous year. */
 export function MonthlyChart({ rows, year, currency }: ChartProps) {
   const { format } = useI18n();
 
@@ -115,7 +114,6 @@ export function MonthlyChart({ rows, year, currency }: ChartProps) {
   );
 }
 
-/** The running total through the year, compared with the previous one. */
 export function CumulativeChart({ rows, year, currency }: ChartProps) {
   const { format } = useI18n();
 

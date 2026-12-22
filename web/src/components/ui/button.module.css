@@ -47,8 +47,6 @@
     box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 40%, transparent);
   }
 
-  /* Variants */
-
   .default {
     background-color: var(--primary);
     color: var(--primary-foreground);
@@ -133,8 +131,6 @@
       text-decoration-line: underline;
     }
   }
-
-  /* Sizes */
 
   .sizeDefault {
     height: 2rem;

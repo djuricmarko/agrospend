@@ -14,7 +14,6 @@ import { StatTiles } from './StatTiles.tsx';
 import { TopDescriptions } from './TopDescriptions.tsx';
 import { useStats, useStatsYears } from './useStats.ts';
 
-// The chart library is large, so it loads only when there is something to draw.
 const loadCharts = () => import('./MonthlyCharts.tsx');
 const MonthlyChart = lazy(async () => ({ default: (await loadCharts()).MonthlyChart }));
 const CumulativeChart = lazy(async () => ({ default: (await loadCharts()).CumulativeChart }));
@@ -45,7 +44,6 @@ export function DashboardPage() {
   const years = useStatsYears();
   const { data, isError, isPlaceholderData, refetch } = useStats(year, currency, date);
 
-  // The current year is offered even before it has expenses.
   const yearOptions = [...new Set([currentYear, year, ...(years.data?.years ?? [])])].sort(
     (a, b) => b - a,
   );

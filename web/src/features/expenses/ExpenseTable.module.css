@@ -11,23 +11,18 @@
   transition: opacity 150ms;
 }
 
-/* The rows of the previous query, while the next ones load. */
 .frame[data-stale] {
   opacity: 0.6;
 }
 
-/* Aligns the button's text with the text of the cells below it. */
 .sortButton {
   margin-inline: -0.625rem;
 }
-
-/* Column styles, matched by column id. */
 
 .date {
   width: 9rem;
 }
 
-/* Long descriptions wrap instead of widening the table. */
 td.description {
   min-width: 12rem;
   white-space: normal;

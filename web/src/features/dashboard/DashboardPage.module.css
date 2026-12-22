@@ -11,12 +11,10 @@
   transition: opacity 150ms;
 }
 
-/* The numbers of the previous selection, while the next ones load. */
 .stats[data-stale] {
   opacity: 0.6;
 }
 
-/* Two panels side by side when there is room for both. */
 .panels {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(28rem, 100%), 1fr));

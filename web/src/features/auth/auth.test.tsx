@@ -16,7 +16,6 @@ const seeds = {
   currency: 'RSD',
 };
 
-/** A server with one session, whose user can be changed by the tests. */
 const server = {
   user: null as User | null,
   signIn: () => Response.json(anica),

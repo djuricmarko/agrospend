@@ -5,19 +5,15 @@ export interface MonthRow {
   current: number;
   previous: number;
   count: number;
-  /** Null for the months of the current year that have not started. */
   cumulative: number | null;
   previousCumulative: number;
 }
 
-/** Chart rows for the twelve months, with their names. `today` is a `YYYY-MM-DD` date. */
 export function monthRows(stats: Stats, year: number, today: string, names: string[]): MonthRow[] {
-  // The running total ends with the current month, or later if later expenses are entered.
   const lastEntered = stats.months.findLastIndex((month) => month.count > 0);
   const currentMonth = Number(today.slice(5, 7)) - 1;
   const last = year === Number(today.slice(0, 4)) ? Math.max(currentMonth, lastEntered) : 11;
 
-  // Added up in cents, so that rounding errors do not accumulate.
   let cents = 0;
   let previousCents = 0;
 

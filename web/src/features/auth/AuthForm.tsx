@@ -19,14 +19,12 @@ function failureMessage(error: Error, t: Messages) {
   return error.status === 401 ? t.auth.wrongCredentials : t.errors.rejected;
 }
 
-/** Logs in, or creates a new user. The page redirects once there is a user. */
 export function AuthForm({ isNew = false }: { isNew?: boolean }) {
   const { t } = useI18n();
   const [values, setValues] = useState<AuthValues>({ username: '', password: '', repeated: '' });
   const [submitted, setSubmitted] = useState(false);
   const { mutate, reset, error, isPending } = useSignIn({ isNew });
 
-  // Errors appear on the first submit and then follow the input.
   const errors = submitted ? validateAuth(values, { isNew }, t) : {};
   const isTaken = error instanceof ApiError && error.status === 409;
 
@@ -36,7 +34,6 @@ export function AuthForm({ isNew = false }: { isNew?: boolean }) {
     onChange: (event: { currentTarget: { value: string } }) => {
       const { value } = event.currentTarget;
       setValues((current) => ({ ...current, [name]: value }));
-      // The server's answer was about the previous input.
       reset();
     },
   });

@@ -8,12 +8,10 @@ import type { Messages } from '../../i18n/en.ts';
 import type { Format } from '../../i18n/format.ts';
 import type { Expense } from './useExpenses.ts';
 
-// Sorting and pagination happen on the server, so there are no client side row models.
 export const features = tableFeatures({ rowPaginationFeature, rowSortingFeature });
 
 const column = createColumnHelper<typeof features, Expense>();
 
-/** The column ids are the server's `sortBy` values. */
 export const createColumns = (t: Messages, format: Format) =>
   column.columns([
     column.accessor('date', {

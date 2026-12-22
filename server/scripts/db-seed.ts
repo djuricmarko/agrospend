@@ -1,6 +1,3 @@
-// Adds random expenses for development: `npm run db:seed` or `npm run db:seed -- 5000`.
-// It only inserts rows, so running it again adds more. They belong to the test user below, who is
-// created when missing.
 import { eq } from 'drizzle-orm';
 import { hashPassword } from '../src/auth/password.ts';
 import { createDatabase } from '../src/db/client.ts';
@@ -9,7 +6,6 @@ import { loadEnv } from '../src/load-env.ts';
 
 const testUser = { username: 'anica', password: 'cincile123' };
 
-// Description and the usual price range in RSD.
 const items: [string, number, number][] = [
   ['Sjeme kukuruza', 8_000, 90_000],
   ['Sjeme pšenice', 6_000, 60_000],
@@ -40,7 +36,6 @@ const items: [string, number, number][] = [
   ['Alat', 500, 20_000],
 ];
 
-// Roughly how many RSD one unit is worth. RSD repeats so that most expenses use it.
 const currencies: [string, number][] = [
   ['RSD', 1],
   ['RSD', 1],
@@ -74,7 +69,7 @@ function randomExpense(userId: number): typeof expenses.$inferInsert {
 
   return {
     userId,
-    date: date.toLocaleDateString('sv-SE'), // YYYY-MM-DD in local time
+    date: date.toLocaleDateString('sv-SE'),
     description,
     amount: ((min + Math.random() * (max - min)) / rate).toFixed(2),
     currency,
@@ -98,7 +93,6 @@ if (!url) {
 const { pool, db } = createDatabase(url);
 
 try {
-  // All or nothing. Batches keep each statement under PostgreSQL's parameter limit.
   await db.transaction(async (tx) => {
     await tx
       .insert(users)

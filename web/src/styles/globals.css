@@ -1,4 +1,3 @@
-/* Component styles live in the `components` layer, so unlayered CSS modules can override them. */
 @layer base, components;
 
 @import '@fontsource-variable/geist';

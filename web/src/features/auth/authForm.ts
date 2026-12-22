@@ -2,7 +2,6 @@ import type { Messages } from '../../i18n/en.ts';
 import type { Credentials } from './useAuth.ts';
 
 export interface AuthValues extends Credentials {
-  /** The password again. Only a new user enters it. */
   repeated: string;
 }
 
@@ -11,7 +10,6 @@ export type AuthErrors = Partial<Record<keyof AuthValues, string>>;
 const minPasswordLength = 8;
 export const maxPasswordLength = 200;
 
-/** The rules for a new user match the server's, which validates the request again. */
 export function validateAuth(
   values: AuthValues,
   { isNew }: { isNew: boolean },

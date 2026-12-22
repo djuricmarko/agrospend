@@ -8,9 +8,7 @@ import { newExpense } from './expenses.ts';
 
 const year = Type.Integer({ minimum: 1000, maximum: 9999 });
 const pelts = Type.Integer({ minimum: 1, maximum: 1_000_000 });
-// Within numeric(10, 2). Zero is allowed.
 const price = Type.String({ pattern: '^\\d{1,8}(\\.\\d{1,2})?$' });
-// From 0 to 100.
 const percentage = Type.String({ pattern: '^(100(\\.0{1,2})?|\\d{1,2}(\\.\\d{1,2})?)$' });
 
 const terms = {
@@ -60,7 +58,6 @@ const deliveryParams = Type.Object({
   id: Type.Integer({ minimum: 1, maximum: 2_147_483_647 }),
 });
 
-/** The rules that a schema cannot express. */
 function checkDelivery(contractYear: number, body: Static<typeof newDelivery>) {
   if (Number(body.date.slice(0, 4)) !== contractYear) {
     throw httpError(400, 'The date must be in the year of the contract');
@@ -74,7 +71,6 @@ function checkDelivery(contractYear: number, body: Static<typeof newDelivery>) {
 const contractOf = (userId: number, year: number) =>
   and(eq(contracts.userId, userId), eq(contracts.year, year));
 
-/** Matches a delivery only within its own contract. */
 const deliveryOf = (userId: number, { year: contractYear, id }: Static<typeof deliveryParams>) =>
   and(
     eq(deliveries.id, id),
@@ -83,7 +79,6 @@ const deliveryOf = (userId: number, { year: contractYear, id }: Static<typeof de
   );
 
 export const contractRoutes: FastifyPluginAsyncTypebox = async (app) => {
-  // There is one contract per year with a handful of deliveries, so they are all sent at once.
   app.get('/contracts', { schema: { response: { 200: contractList } } }, async (request) => {
     const userId = userIdOf(request);
     const [contractRows, deliveryRows] = await Promise.all([

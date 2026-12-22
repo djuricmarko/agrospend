@@ -31,13 +31,11 @@ export interface Contract extends ContractTerms {
 
 const queryKey = ['contracts'];
 
-/** All contracts with their deliveries, the newest first. */
 export function useContracts() {
   return useQuery({
     queryKey,
     queryFn: async ({ signal }) =>
       (await apiGet<{ contracts: Contract[] }>('/contracts', signal)).contracts,
-    // Fail when offline instead of silently waiting for the connection.
     networkMode: 'always',
   });
 }
@@ -77,7 +75,6 @@ export function useSaveContract({ isNew }: { isNew: boolean }) {
   });
 }
 
-/** Adds a delivery, or replaces the one with the given id. */
 export function useSaveDelivery(year: number, id?: number) {
   const { t } = useI18n();
   const queryClient = useQueryClient();

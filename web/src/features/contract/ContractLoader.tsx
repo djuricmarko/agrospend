@@ -4,7 +4,6 @@ import { Button } from '../../components/ui/button.tsx';
 import { useI18n } from '../../i18n/i18n.ts';
 import { useContracts, type Contract } from './useContracts.ts';
 
-/** Renders its children with the contracts once they are loaded. */
 export function ContractLoader({ children }: { children: (contracts: Contract[]) => ReactNode }) {
   const { t } = useI18n();
   const { data, isError, refetch } = useContracts();

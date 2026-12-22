@@ -40,7 +40,6 @@ function respondWith(body: Stats) {
   );
 }
 
-/** The query parameters of the latest statistics request. */
 function lastQuery() {
   const url = fetchMock.mock.calls.map(([path]) => path).findLast((path) => path.includes('?'));
 

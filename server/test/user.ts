@@ -4,7 +4,6 @@ import { contracts, deliveries, expenses, users } from '../src/db/schema.ts';
 
 type App = Awaited<ReturnType<typeof buildApp>>;
 
-/** Deletes the user, if there is one, with all their data. */
 export async function removeUser(app: App, username: string) {
   const [user] = await app.db.select().from(users).where(eq(users.username, username));
 
@@ -16,10 +15,6 @@ export async function removeUser(app: App, username: string) {
   }
 }
 
-/**
- * Registers a user and returns the id and the cookies of the session. Test files run in parallel on
- * one database, so each one needs its own usernames.
- */
 export async function createUser(app: App, username: string) {
   await removeUser(app, username);
 

@@ -21,7 +21,6 @@ export function useStatsYears() {
   });
 }
 
-/** Statistics of one year in one currency. `today` is the `YYYY-MM-DD` date of the user. */
 export function useStats(year: number, currency: string, today: string) {
   return useQuery({
     queryKey: ['expenses', 'stats', year, currency, today],
@@ -29,7 +28,6 @@ export function useStats(year: number, currency: string, today: string) {
       const params = new URLSearchParams({ year: String(year), currency, today });
       const stats = await apiGet<Stats>(`/stats?${params.toString()}`, signal);
 
-      // Labels have to match the numbers, also while the next selection loads.
       return { ...stats, year, currency };
     },
     placeholderData: keepPreviousData,

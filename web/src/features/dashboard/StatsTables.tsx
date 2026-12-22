@@ -36,7 +36,6 @@ export function LargestExpenses({ rows }: { rows: Stats['largest'] }) {
   );
 }
 
-/** The numbers behind the monthly charts. */
 export function MonthlyTable({ rows, year }: { rows: MonthRow[]; year: number }) {
   const { t, format } = useI18n();
 

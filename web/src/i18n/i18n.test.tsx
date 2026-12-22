@@ -88,7 +88,6 @@ describe('language', () => {
       expect(server.user?.language).toBe('sr');
     });
 
-    // Another browser, which only has the user's account to go by.
     unmount();
     localStorage.clear();
     renderApp();

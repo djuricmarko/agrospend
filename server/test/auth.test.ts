@@ -115,7 +115,6 @@ describe('authentication', () => {
     expect((await choose('sr')).statusCode).toBe(200);
     expect((await choose('de')).statusCode).toBe(400);
 
-    // Also in a new session, and only for this user.
     const again = await post('login', { username: 'auth-test-other', password: 'password' });
     expect(again.json()).toEqual({ username: 'auth-test-other', language: 'sr' });
     expect(await me(user.cookies)).toEqual({ user: { username: 'auth-test', language: 'en' } });
@@ -128,7 +127,6 @@ describe('authentication', () => {
     expect(response.statusCode).toBe(204);
     expect(response.cookies[0]).toMatchObject({ name: 'session', value: '' });
     expect(await me(cookies)).toEqual({ user: null });
-    // Other sessions of the user go on.
     expect(await me(user.cookies)).toEqual({ user: { username: 'auth-test', language: 'en' } });
   });
 

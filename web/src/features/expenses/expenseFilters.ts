@@ -20,10 +20,8 @@ export const noFilters: ExpenseFilterValues = {
   amountMax: '',
 };
 
-// A date input reports years such as 0002 while the year is being typed.
 const completeDate = /^[1-9]\d{3}-\d{2}-\d{2}$/;
 
-/** Accepts a comma as the decimal separator, like the expense form. */
 function normalizeAmount(value: string) {
   return value.trim().replace(',', '.');
 }
@@ -46,7 +44,6 @@ export function validateFilters(filters: ExpenseFilterValues, t: Messages): Expe
   return errors;
 }
 
-/** The query parameters for the filled in filters. Invalid values are left out. */
 export function filterParams(filters: ExpenseFilterValues) {
   const params: Partial<ExpenseFilterValues> = {};
   const search = filters.search.trim();

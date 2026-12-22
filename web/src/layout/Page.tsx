@@ -2,10 +2,6 @@ import type { ReactNode } from 'react';
 import { cn } from '../lib/utils.ts';
 import styles from './Page.module.css';
 
-/**
- * `centered` puts a narrow page, such as a form, in the middle of the screen. A `wide` one has room
- * for two columns.
- */
 export function Page({
   title,
   centered = false,

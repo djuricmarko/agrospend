@@ -2,7 +2,6 @@ import { Field as FieldPrimitive } from '@base-ui/react/field';
 import type { ComponentProps, ReactNode } from 'react';
 import styles from './field.module.css';
 
-/** A labelled form control. The field is invalid while it has an error message. */
 function Field({
   label,
   error,
@@ -25,7 +24,6 @@ function Field({
   );
 }
 
-/** Connects a control other than `Input` to the surrounding field. */
 function FieldControl(props: ComponentProps<typeof FieldPrimitive.Control>) {
   return <FieldPrimitive.Control {...props} />;
 }

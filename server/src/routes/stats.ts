@@ -8,17 +8,13 @@ import { expense, newExpense } from './expenses.ts';
 const statsQuery = Type.Object({
   year: Type.Integer({ minimum: 1000, maximum: 9999 }),
   currency: newExpense.properties.currency,
-  // The user's current date. The server's time zone may differ.
   today: newExpense.properties.date,
 });
 
-// Sums are exact decimals, sent as strings like the amounts.
 const stats = Type.Object({
   total: Type.String(),
   count: Type.Integer(),
-  // Both years up to the same day, so an unfinished year is compared fairly.
   comparison: Type.Object({ current: Type.String(), previous: Type.String() }),
-  // January to December.
   months: Type.Array(
     Type.Object({ total: Type.String(), previousTotal: Type.String(), count: Type.Integer() }),
   ),
@@ -62,7 +58,6 @@ export const statsRoutes: FastifyPluginAsyncTypebox = async (app) => {
         );
       const inSelected = sql`${year} = ${selected}`;
       const inPrevious = sql`${year} = ${selected - 1}`;
-      // Only the current year is unfinished. Comparing month and day also works for 29 February.
       const comparable =
         selected === Number(today.slice(0, 4))
           ? sql`to_char(${expenses.date}, 'MM-DD') <= ${today.slice(5)}`
@@ -71,7 +66,6 @@ export const statsRoutes: FastifyPluginAsyncTypebox = async (app) => {
         sql<string>`coalesce(sum(${expenses.amount}) filter (where ${condition}), 0)::text`;
       const count = sql<number>`count(*) filter (where ${inSelected})::int`;
       const month = sql<number>`extract(month from ${expenses.date})::int`;
-      // Descriptions that differ only in letter case are the same item.
       const item = sql`lower(${expenses.description} collate "und-x-icu")`;
 
       const [totals, monthRows, topDescriptions, largest] = await Promise.all([

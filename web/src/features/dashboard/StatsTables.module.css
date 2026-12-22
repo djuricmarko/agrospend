@@ -4,7 +4,6 @@ td.number {
   font-variant-numeric: tabular-nums;
 }
 
-/* Long descriptions wrap instead of widening the table. */
 td.description {
   min-width: 8rem;
   white-space: normal;

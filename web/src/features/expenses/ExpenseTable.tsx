@@ -19,7 +19,6 @@ import styles from './ExpenseTable.module.css';
 import { TablePagination } from './TablePagination.tsx';
 import { useExpenses, type Expense } from './useExpenses.ts';
 
-/** How long typing has to pause before the filters are applied. */
 const filterDelay = 300;
 
 const noRows: Expense[] = [];

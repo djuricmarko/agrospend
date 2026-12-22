@@ -25,7 +25,6 @@
   background-color: var(--chart-current);
 }
 
-/* The keys look like the marks they stand for. */
 .legend[data-shape='line'] span {
   width: 0.875rem;
   height: 2px;

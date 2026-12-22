@@ -27,7 +27,6 @@ export function TablePagination({
   onPageSizeChange: (pageSize: number) => void;
 }) {
   const { t } = useI18n();
-  // An empty list still has one, empty page.
   const lastIndex = Math.max(pageCount - 1, 0);
   const isFirst = pageIndex === 0;
   const isLast = pageIndex >= lastIndex;

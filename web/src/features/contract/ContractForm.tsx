@@ -15,7 +15,6 @@ import {
 import styles from './forms.module.css';
 import { useSaveContract } from './useContracts.ts';
 
-/** `otherYears` already have a contract. Without them the form edits a contract. */
 export function ContractForm({
   initialValues,
   otherYears,

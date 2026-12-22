@@ -9,6 +9,7 @@ import { contractRoutes } from './routes/contracts.ts';
 import { expenseRoutes } from './routes/expenses.ts';
 import { healthRoutes } from './routes/health.ts';
 import { statsRoutes } from './routes/stats.ts';
+import { userRoutes } from './routes/user.ts';
 
 export type AppOptions = FastifyServerOptions & {
   databaseUrl: string;
@@ -38,6 +39,7 @@ export async function buildApp({ databaseUrl, secureCookies = false, ...options 
       await api.register(contractRoutes);
       await api.register(expenseRoutes);
       await api.register(statsRoutes);
+      await api.register(userRoutes);
     },
     { prefix: '/api' },
   );

@@ -4,11 +4,13 @@ import { Type } from 'typebox';
 import { hashPassword, verifyPassword } from '../auth/password.ts';
 import { users } from '../db/schema.ts';
 import { httpError } from '../http-error.ts';
+import { language, user } from './user.ts';
 
 const newUser = Type.Object(
   {
     username: Type.String({ pattern: '^[A-Za-z0-9._-]{3,32}$' }),
     password: Type.String({ minLength: 8, maxLength: 200 }),
+    language: Type.Optional(language),
   },
   { additionalProperties: false },
 );
@@ -21,8 +23,6 @@ const credentials = Type.Object(
   },
   { additionalProperties: false },
 );
-
-const user = Type.Object({ username: Type.String() });
 
 export const authRoutes: FastifyPluginAsyncTypebox = async (app) => {
   // Compared when the user does not exist, so the response time does not reveal it.
@@ -44,6 +44,7 @@ export const authRoutes: FastifyPluginAsyncTypebox = async (app) => {
           // Usernames are stored in lowercase, so "Ana" and "ana" are the same user.
           username: request.body.username.toLowerCase(),
           passwordHash: await hashPassword(request.body.password),
+          language: request.body.language,
         })
         .onConflictDoNothing()
         .returning();

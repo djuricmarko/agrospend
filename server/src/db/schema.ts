@@ -14,6 +14,9 @@ import {
   timestamp,
 } from 'drizzle-orm/pg-core';
 
+/** The languages of the user interface. Serbian is in the Latin script. */
+export const languages = ['en', 'sr'] as const;
+
 export const users = pgTable(
   'users',
   {
@@ -21,8 +24,12 @@ export const users = pgTable(
     // In lowercase, so names that differ only in letter case cannot be two users.
     username: text().notNull().unique(),
     passwordHash: text().notNull(),
+    language: text({ enum: languages }).notNull().default('en'),
   },
-  (table) => [check('users_username_format', sql`${table.username} ~ '^[a-z0-9._-]{3,32}$'`)],
+  (table) => [
+    check('users_username_format', sql`${table.username} ~ '^[a-z0-9._-]{3,32}$'`),
+    check('users_language', sql`${table.language} in ('en', 'sr')`),
+  ],
 );
 
 export const sessions = pgTable(

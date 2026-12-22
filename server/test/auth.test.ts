@@ -36,12 +36,12 @@ describe('authentication', () => {
     const response = await post('register', { username: 'Auth-Test-New', password: 'lozinka čšž' });
 
     expect(response.statusCode).toBe(201);
-    expect(response.json()).toEqual({ username: 'auth-test-new' });
+    expect(response.json()).toEqual({ username: 'auth-test-new', language: 'en' });
 
     const [cookie] = response.cookies;
     expect(cookie).toMatchObject({ name: 'session', httpOnly: true, sameSite: 'Lax' });
     const session = cookie?.value ?? '';
-    expect(await me({ session })).toEqual({ user: { username: 'auth-test-new' } });
+    expect(await me({ session })).toEqual({ user: { username: 'auth-test-new', language: 'en' } });
 
     const [stored] = await app.db.select().from(users).where(eq(users.username, 'auth-test-new'));
     expect(stored?.passwordHash).not.toContain('lozinka');
@@ -65,6 +65,7 @@ describe('authentication', () => {
     ['a username with a space', { username: 'auth test' }],
     ['a short password', { password: '1234567' }],
     ['a missing password', { password: undefined }],
+    ['an unknown language', { language: 'de' }],
   ])('does not register %s', async (_name, change) => {
     const response = await post('register', {
       username: 'auth-test-other',
@@ -79,9 +80,9 @@ describe('authentication', () => {
     const response = await post('login', { ...credentials, username: 'Auth-Test' });
 
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({ username: 'auth-test' });
+    expect(response.json()).toEqual({ username: 'auth-test', language: 'en' });
     expect(await me({ session: response.cookies[0]?.value ?? '' })).toEqual({
-      user: { username: 'auth-test' },
+      user: { username: 'auth-test', language: 'en' },
     });
   });
 
@@ -95,6 +96,31 @@ describe('authentication', () => {
     expect(unknown.json()).toEqual(wrong.json());
   });
 
+  it('remembers the language of each user', async () => {
+    const other = await post('register', {
+      username: 'auth-test-other',
+      password: 'password',
+      language: 'sr',
+    });
+    expect(other.json()).toEqual({ username: 'auth-test-other', language: 'sr' });
+
+    const choose = (language: string) =>
+      app.inject({
+        method: 'PATCH',
+        url: '/api/auth/me',
+        cookies: { session: other.cookies[0]?.value ?? '' },
+        payload: { language },
+      });
+    expect((await choose('en')).json()).toEqual({ username: 'auth-test-other', language: 'en' });
+    expect((await choose('sr')).statusCode).toBe(200);
+    expect((await choose('de')).statusCode).toBe(400);
+
+    // Also in a new session, and only for this user.
+    const again = await post('login', { username: 'auth-test-other', password: 'password' });
+    expect(again.json()).toEqual({ username: 'auth-test-other', language: 'sr' });
+    expect(await me(user.cookies)).toEqual({ user: { username: 'auth-test', language: 'en' } });
+  });
+
   it('ends the session on logout', async () => {
     const { cookies } = await login();
     const response = await app.inject({ method: 'POST', url: '/api/auth/logout', cookies });
@@ -103,7 +129,7 @@ describe('authentication', () => {
     expect(response.cookies[0]).toMatchObject({ name: 'session', value: '' });
     expect(await me(cookies)).toEqual({ user: null });
     // Other sessions of the user go on.
-    expect(await me(user.cookies)).toEqual({ user: { username: 'auth-test' } });
+    expect(await me(user.cookies)).toEqual({ user: { username: 'auth-test', language: 'en' } });
   });
 
   it('does not accept an expired session', async () => {
@@ -130,6 +156,7 @@ describe('authentication', () => {
   });
 
   it.each([
+    ['PATCH', '/auth/me'],
     ['GET', '/expenses'],
     ['POST', '/expenses'],
     ['GET', '/stats/years'],

@@ -3,12 +3,13 @@ import cookie from '@fastify/cookie';
 import { and, eq, gt, lte } from 'drizzle-orm';
 import type { FastifyRequest } from 'fastify';
 import fp from 'fastify-plugin';
-import { sessions, users } from '../db/schema.ts';
+import { sessions, users, type languages } from '../db/schema.ts';
 import { httpError } from '../http-error.ts';
 
 export interface User {
   id: number;
   username: string;
+  language: (typeof languages)[number];
 }
 
 declare module 'fastify' {
@@ -60,7 +61,7 @@ export const authPlugin = fp<{ secureCookies: boolean }>(async (app, { secureCoo
     }
 
     const [user] = await app.db
-      .select({ id: users.id, username: users.username })
+      .select({ id: users.id, username: users.username, language: users.language })
       .from(sessions)
       .innerJoin(users, eq(users.id, sessions.userId))
       .where(and(eq(sessions.tokenHash, hashToken(token)), gt(sessions.expiresAt, new Date())));

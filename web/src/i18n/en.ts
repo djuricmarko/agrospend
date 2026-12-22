@@ -52,11 +52,6 @@ export const en = {
     notFound: 'Not found',
     notFoundText: 'This page does not exist.',
   },
-  health: {
-    checking: 'Checking server…',
-    unreachable: 'Server is unreachable.',
-    status: (status: string) => `Server status: ${status}`,
-  },
   auth: {
     logIn: 'Log in',
     loggingIn: 'Logging in…',

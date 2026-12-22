@@ -7,7 +7,6 @@ import { NativeSelect } from '../../components/ui/native-select.tsx';
 import { useI18n } from '../../i18n/i18n.ts';
 import { Page } from '../../layout/Page.tsx';
 import { currencies, today } from '../expenses/expenseForm.ts';
-import { HealthStatus } from '../health/HealthStatus.tsx';
 import styles from './DashboardPage.module.css';
 import { monthRows } from './months.ts';
 import { LargestExpenses, MonthlyTable } from './StatsTables.tsx';
@@ -129,8 +128,6 @@ export function DashboardPage() {
           )}
         </div>
       )}
-
-      <HealthStatus />
     </Page>
   );
 }

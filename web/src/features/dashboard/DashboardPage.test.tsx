@@ -36,15 +36,7 @@ const fetchMock = vi.fn<(url: string) => Promise<Response>>();
 
 function respondWith(body: Stats) {
   fetchMock.mockImplementation((url) =>
-    Promise.resolve(
-      Response.json(
-        url === '/api/health'
-          ? { status: 'ok', uptime: 1 }
-          : url === '/api/stats/years'
-            ? { years: [2026, 2025] }
-            : body,
-      ),
-    ),
+    Promise.resolve(Response.json(url === '/api/stats/years' ? { years: [2026, 2025] } : body)),
   );
 }
 

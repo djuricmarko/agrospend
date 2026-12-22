@@ -35,11 +35,7 @@ describe('App', () => {
         // The dashboard's statistics stay loading, these tests are about the layout.
         url.startsWith('/api/stats')
           ? new Promise<Response>(() => undefined)
-          : Promise.resolve(
-              Response.json(
-                url === '/api/health' ? { status: 'ok', uptime: 1 } : { rows: [], total: 0 },
-              ),
-            ),
+          : Promise.resolve(Response.json({ rows: [], total: 0 })),
       ),
     );
   });

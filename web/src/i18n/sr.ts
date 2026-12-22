@@ -63,11 +63,6 @@ export const sr: Messages = {
     notFound: 'Nije pronađeno',
     notFoundText: 'Ova stranica ne postoji.',
   },
-  health: {
-    checking: 'Provera servera…',
-    unreachable: 'Server nije dostupan.',
-    status: (status) => `Status servera: ${status}`,
-  },
   auth: {
     logIn: 'Prijavi se',
     loggingIn: 'Prijavljivanje…',

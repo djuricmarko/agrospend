@@ -84,6 +84,34 @@ Pass a number to add a different amount: `npm run db:seed -- 5000`. It never del
 `db:setup` connects as your OS user on localhost and needs permission to create roles and databases.
 Use the `PGHOST`, `PGUSER` and `PGPASSWORD` variables to connect differently.
 
+## Deployment
+
+`deploy/` installs the app on one Ubuntu 24.04 server: Caddy serves the web build over HTTPS and passes
+`/api` to the server, which uses PostgreSQL on the same machine.
+
+1. Create the server with your SSH key and point the domain's `A` record to its IP address.
+2. Prepare the server, once:
+
+   ```sh
+   scp -r deploy root@SERVER_IP:/root/
+   ssh root@SERVER_IP bash /root/deploy/server-setup.sh agrospend.example.com
+   ```
+
+3. Install the app, and repeat this for every new version:
+
+   ```sh
+   deploy/deploy.sh root@SERVER_IP
+   ```
+
+Migrations run whenever the service starts. After changing a file in `deploy/`, repeat step 2.
+
+- Logs: `journalctl -u agrospend -f`
+- The database is dumped to `/var/backups/agrospend` every night and before each deployment, and dumps
+  are kept for 14 days. They are on the same disk as the database, so also turn on the provider's
+  backups or copy them elsewhere.
+- Other projects can share the server. Each needs its own port, database and file in
+  `/etc/caddy/sites`.
+
 ## Scripts
 
 | Script                | Description                        |

@@ -1,0 +1,21 @@
+[Unit]
+Description=AgroSpend server
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+User=agrospend
+WorkingDirectory=/opt/agrospend/server
+Environment=NODE_ENV=production HOST=127.0.0.1 PORT=3000
+Environment=DATABASE_URL=postgres://agrospend@/agrospend?host=/var/run/postgresql
+ExecStartPre=/usr/bin/node scripts/db-migrate.ts
+ExecStart=/usr/bin/node dist/server.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

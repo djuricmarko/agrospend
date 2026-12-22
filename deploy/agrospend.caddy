@@ -1,0 +1,30 @@
+__DOMAIN__ {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:3000
+	}
+
+	handle {
+		root * /opt/agrospend/web/dist
+		header {
+			Strict-Transport-Security "max-age=31536000"
+			X-Content-Type-Options nosniff
+			Content-Security-Policy "frame-ancestors 'none'"
+		}
+
+		# Names in assets contain a hash of the content, so browsers can keep the files.
+		handle /assets/* {
+			@exists file
+			header @exists Cache-Control "public, max-age=31536000, immutable"
+			file_server
+		}
+
+		# Every other path is a page of the web app.
+		handle {
+			header Cache-Control no-cache
+			try_files {path} /index.html
+			file_server
+		}
+	}
+}
